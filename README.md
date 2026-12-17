@@ -70,6 +70,55 @@ Binary items used in the transaction table:
 
 The target item is `pernah_banjir`.
 
+## News data preprocessing
+
+The flood labels come from news reports, so the news corpus was crawled and preprocessed as
+part of this project. The full write-up is in [`data/CATATAN.md`](data/CATATAN.md);
+this section is the summary.
+
+| Item | Value |
+| --- | --- |
+| Source list | 84 rows from the original CSV + 104 links from a bulk search = 181 unique URLs |
+| Articles fetched | 175 of 181 (6 failures are kept and labelled, never deleted) |
+| Articles with a date | 158 |
+| Articles with a detected village | 133 |
+| Unique flood events | 228 across 75 villages, 2021-03-04 to 2026-12-18 |
+Deduplication rule: **one location plus one time counts as one event**. The key is
+(`kode_desa`, `tanggal_kejadian`), not the URL. The same flood covered by several articles, or
+covered under two regencies, stays a single event; the URLs are kept as evidence in
+`data/berita_ekstraksi.csv` but do not increase the event count.
+
+The event date is taken from the sentence describing the flood inside the article body, not from
+the publication date. Publication date is only a fallback and is flagged as such in the
+`sumber_tanggal` column. Dates outside 2021-2026 are discarded.
+
+Village matching is deliberately conservative, because several Indonesian village names are also
+ordinary words. A village name must be capitalised, must stand alone (not "Kabupaten Gianyar"),
+must sit within 300 characters of a flood word, and, when the name is also a district or regency
+name (`Kuta`, `Mengwi`, `Abiansemal`), the article must name that regency and mention the village
+explicitly. Without these rules, words such as "sedang" or "lebih" match village names and the
+event count is inflated by roughly a third.
+
+The label file was **not** changed. Of the 48 villages labelled as flooded, 40 are confirmed by
+the crawl; 8 are not, and 4 of those 8 do not appear in any of the 181 articles at all, so the
+original manual labelling came from evidence outside this URL set. Conversely, 35 villages
+currently labelled 0 appear in the articles; they are listed with their supporting URLs in
+`data/kandidat_label_baru.csv` for manual review.
+
+Scripts:
+
+```bash
+python crawl_berita.py crawl     # fetch article HTML into data/raw_html/
+python crawl_berita.py ekstrak   # extract fields from the cached HTML
+python validasi_berita.py         # consistency report against label_banjir.csv
+python kandidat_label.py          # villages labelled 0 that the crawl detects
+python run_notebook.py            # run the notebook locally, without Colab
+```
+
+The crawl and the extraction are separate steps on purpose: the cache holds raw HTML, so
+extraction rules can be changed and re-run without fetching again. The raw HTML cache is
+not committed (35 MB); `python crawl_berita.py crawl` rebuilds it.
+
 ## Method
 
 ### 1. Data validation
@@ -113,7 +162,10 @@ The analysis is repeated for 18 settings formed by combining:
 
 A setting is eligible when it yields at least three rules after redundancy removal. Eligible
 settings are ranked by the mean stability of their rules, where an antecedent's stability is the
-proportion of all 18 settings in which it appears after redundancy removal. Ties are broken by
+proportion of the settings **within the same threshold variant** in which it appears after
+redundancy removal, counted over the settings of that variant that produced at least one rule.
+Stability is not measured across the two threshold variants, because a rule built from fixed
+thresholds and a rule built from percentile thresholds are different rules. Ties are broken by
 number of rules, then minimum support, then minimum confidence. The highest-ranked setting supplies
 the rule set used in later sections. Highest lift is deliberately not used as the selection
 criterion.
@@ -164,6 +216,22 @@ coordinates are available.
 | `flooster_fpgrowth.ipynb` | Main notebook, sections 1 to 11 |
 | `README.md` | This file |
 | `LICENSE` | MIT License |
+| `data/CATATAN.md` | Full write-up of the news crawl and preprocessing |
+| `data/berita_banjir_mentah.csv` | Raw URL list (181 rows) |
+| `data/berita_ekstraksi.csv` | Per-article extraction output (181 rows, 17 columns) |
+| `data/kandidat_label_baru.csv` | Villages labelled 0 that the crawl detects, with evidence |
+| `data/raw_html/` | Cached article HTML, rebuilt by `crawl_berita.py crawl`, not committed |
+| `crawl_berita.py` | Two-stage crawler and extractor for the news articles |
+| `validasi_berita.py` | Consistency report against `label_banjir.csv` |
+| `kandidat_label.py` | Builds the candidate label list with supporting URLs |
+| `run_notebook.py` | Runs the notebook locally, without Colab |
+| `label_banjir.csv` | Flood label per village |
+| `dataset_desa.csv` | Village characteristics and coordinates |
+| `transaksi.csv` | Transaction matrix, fixed thresholds |
+| `transaksi_persentil.csv` | Transaction matrix, percentile thresholds |
+| `kejadian_banjir.csv` | Flood events, one row per village and date |
+| `desa.csv` | Village coordinates for the map |
+| `batas_desa.geojson` | Village boundaries for the map |
 
 ## Requirements
 
@@ -192,6 +260,18 @@ preinstalled in Google Colab.
 5. Section 11 builds the HTML map and needs `desa.csv` (or latitude and longitude columns in
    `dataset_desa.csv`). Skip that section when coordinates are not available.
 
+To run it outside Colab, put the CSV files in the repository root and use
+`python run_notebook.py`, which executes every cell in order and skips only the Colab upload,
+download, and Folium map cells.
+
+## Result on the shipped data
+
+The notebook was run on the committed datasets. FP-Growth and Apriori returned identical
+itemsets. The selected setting is percentile thresholds with 10% support and 50% confidence,
+giving five significant rules; the strongest is `elevasi_rendah + padat_tinggi` (confidence 0.60,
+lift 1.97). 27 villages without a flood record match at least one stable, significant rule and
+land in `prioritas.csv`. Removing the 10 September 2025 events leaves 2 of the 5 rules intact.
+
 ## Notebook structure
 
 | Section | Content |
@@ -219,7 +299,7 @@ preinstalled in Google Colab.
 - A label of 0 means no flood report was found, which is not the same as no flood ever occurred.
   Reporting differences between regencies are a known source of label noise.
 - The binary characteristics come from discretization thresholds. The fixed and percentile variants
-  are compared for this reason, and stability is measured across both.
+  are compared for this reason, and stability is measured within each variant.
 - Rules are evaluated on the same data used to select them. The corrected p-values and stability
   scores are meant to filter fragile patterns, not to provide out-of-sample validation.
 - Elevation categories can be mutually exclusive, so some itemsets are naturally sparse. Item

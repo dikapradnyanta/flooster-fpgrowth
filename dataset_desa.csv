@@ -1,0 +1,159 @@
+kode_desa,kabupaten,kecamatan,desa,elevasi_m,kemiringan_pct,jarak_sungai_m,rasio_bangunan,hujan_tahunan_mm,pernah_banjir
+5103050009,Badung,Abiansemal,Abiansemal,153.4,6.65,629.7,0.1765,1990,0
+5103050004,Badung,Abiansemal,Angantaka,96.6,4.22,625.4,0.2048,1884,0
+5103050011,Badung,Abiansemal,Ayunan,197.9,7.92,356.2,0.1022,2012,0
+5103050012,Badung,Abiansemal,Blahkiuh,202.1,6.91,822.7,0.1583,2034,1
+5103050014,Badung,Abiansemal,Bongkasa,188.3,8.38,548.0,0.1334,2023,1
+5103050018,Badung,Abiansemal,Bongkasa Pertiwi,281.5,18.02,327.1,0.0864,2095,0
+5103050001,Badung,Abiansemal,Darmasaba,101.3,5.16,836.8,0.2248,1912,0
+5103050010,Badung,Abiansemal,Dauh Yeh Cani,161.3,7.12,647.2,0.2766,2023,0
+5103050003,Badung,Abiansemal,Jagapati,87.8,4.3,254.0,0.2737,1864,0
+5103050008,Badung,Abiansemal,Mambal,140.8,6.13,579.3,0.1882,1978,1
+5103050007,Badung,Abiansemal,Mekar Bhuana,135.1,5.04,624.0,0.178,1965,0
+5103050017,Badung,Abiansemal,Sangeh,268.2,9.34,700.8,0.1168,2088,0
+5103050005,Badung,Abiansemal,Sedang,115.4,4.64,8.0,0.1508,1926,0
+5103050016,Badung,Abiansemal,Selat,266.9,6.97,1684.5,0.1169,2078,0
+5103050002,Badung,Abiansemal,Sibang Gede,104.4,5.69,342.7,0.122,1911,0
+5103050006,Badung,Abiansemal,Sibang Kaja,118.4,5.62,325.7,0.2229,1939,0
+5103050015,Badung,Abiansemal,Taman,268.7,6.17,1365.3,0.0552,2081,0
+5103020001,Badung,Kuta,Kedonganan,7.2,3.09,857.3,0.4786,1688,0
+5103020003,Badung,Kuta,Kuta,6.8,3.65,114.7,0.6337,1720,1
+5103020004,Badung,Kuta,Legian,7.1,3.34,117.4,0.6817,1735,1
+5103020005,Badung,Kuta,Seminyak,9.8,3.82,698.0,0.6771,1748,1
+5103020002,Badung,Kuta,Tuban,5.8,3.43,1181.3,0.5556,1717,1
+5103010004,Badung,Kuta Selatan,Benoa,46.1,6.79,1602.0,0.29,1682,0
+5103010006,Badung,Kuta Selatan,Jimbaran,41.8,6.47,808.7,0.2985,1744,1
+5103010001,Badung,Kuta Selatan,Pecatu,108.7,11.83,2156.7,0.075,1789,0
+5103010005,Badung,Kuta Selatan,Tanjung Benoa,7.4,3.79,1533.2,0.5519,1606,0
+5103010002,Badung,Kuta Selatan,Ungasan,135.3,9.36,3003.0,0.191,1838,0
+5103030005,Badung,Kuta Utara,Canggu,28.2,4.6,602.0,0.3397,1798,1
+5103030006,Badung,Kuta Utara,Dalung,68.6,4.88,217.4,0.5426,1893,1
+5103030002,Badung,Kuta Utara,Kerobokan,31.4,4.37,160.5,0.499,1816,0
+5103030003,Badung,Kuta Utara,Kerobokan Kaja,45.2,4.56,134.1,0.6661,1865,0
+5103030001,Badung,Kuta Utara,Kerobokan Kelod,17.2,3.95,461.5,0.5855,1774,1
+5103030004,Badung,Kuta Utara,Tibubeneng,29.2,4.48,21.7,0.4249,1803,1
+5103040006,Badung,Mengwi,Abianbase,93.4,4.61,122.3,0.3063,1918,0
+5103040016,Badung,Mengwi,Baha,160.0,6.31,798.5,0.1033,2016,0
+5103040001,Badung,Mengwi,Cemagi,20.2,4.21,928.4,0.1402,1766,0
+5103040014,Badung,Mengwi,Gulingan,127.4,6.05,479.3,0.1777,1974,0
+5103040010,Badung,Mengwi,Kapal,108.7,4.44,833.3,0.2859,1944,1
+5103040011,Badung,Mengwi,Kekeran,96.7,4.9,696.8,0.0959,1926,0
+5103040013,Badung,Mengwi,Mengwi,125.9,4.73,163.8,0.3839,1988,0
+5103040012,Badung,Mengwi,Mengwitani,112.4,4.74,988.8,0.3051,1965,1
+5103040015,Badung,Mengwi,Penarungan,131.0,5.17,491.0,0.1745,1972,0
+5103040003,Badung,Mengwi,Pererenan,20.0,4.85,20.9,0.3046,1771,0
+5103040008,Badung,Mengwi,Sading,89.5,4.95,707.5,0.3052,1903,1
+5103040007,Badung,Mengwi,Sempidi,83.0,4.76,178.4,0.3962,1901,1
+5103040018,Badung,Mengwi,Sobangan,218.5,6.46,86.4,0.0959,2055,0
+5103040004,Badung,Mengwi,Tumbak Bayuh,46.9,4.95,218.5,0.196,1842,0
+5103040017,Badung,Mengwi,Werdi Bhuwana,179.9,6.18,961.9,0.2032,2029,0
+5103060007,Badung,Petang,Belok/sidan,981.0,25.38,7.0,0.0155,2657,0
+5103060001,Badung,Petang,Carangsari,351.4,11.08,850.3,0.0851,2149,0
+5103060002,Badung,Petang,Getasan,411.4,12.55,787.7,0.0507,2195,0
+5103060003,Badung,Petang,Pangsan,455.4,15.71,915.9,0.0518,2243,0
+5103060006,Badung,Petang,Pelaga,1081.4,29.65,130.6,0.0159,2558,0
+5103060004,Badung,Petang,Petang,549.9,20.26,79.1,0.0463,2349,0
+5103060005,Badung,Petang,Sulangai,686.1,22.92,83.9,0.0259,2492,0
+5171030005,Denpasar,Denpasar Barat,Dauh Puri,22.2,3.18,601.9,0.8744,1820,1
+5171030006,Denpasar,Denpasar Barat,Dauh Puri Kangin,25.7,3.73,284.3,0.8471,1830,1
+5171030003,Denpasar,Denpasar Barat,Dauh Puri Kauh,16.8,2.96,361.7,0.8751,1785,1
+5171030004,Denpasar,Denpasar Barat,Dauh Puri Klod,18.2,3.07,337.6,0.9415,1805,1
+5171030010,Denpasar,Denpasar Barat,Padangsambian,28.5,4.31,263.6,0.8793,1826,1
+5171030011,Denpasar,Denpasar Barat,Padangsambian Kaja,54.3,5.08,24.2,0.7472,1879,1
+5171030001,Denpasar,Denpasar Barat,Padangsambian Klod,17.2,4.15,257.9,0.7089,1778,1
+5171030007,Denpasar,Denpasar Barat,Pemecutan,24.0,3.22,459.2,0.8602,1834,1
+5171030002,Denpasar,Denpasar Barat,Pemecutan Klod,12.8,3.55,363.2,0.6713,1769,1
+5171030008,Denpasar,Denpasar Barat,Tegal Harum,19.5,3.41,371.2,0.8706,1807,0
+5171030009,Denpasar,Denpasar Barat,Tegal Kertha,24.9,3.71,260.7,0.9498,1835,1
+5171010006,Denpasar,Denpasar Selatan,Panjer,9.6,3.21,335.1,0.8948,1757,1
+5171010002,Denpasar,Denpasar Selatan,Pedungan,6.8,3.09,1138.1,0.5557,1708,1
+5171010001,Denpasar,Denpasar Selatan,Pemogan,5.6,3.28,687.8,0.4441,1701,1
+5171010007,Denpasar,Denpasar Selatan,Renon,8.2,3.15,690.6,0.7639,1710,1
+5171010009,Denpasar,Denpasar Selatan,Sanur,8.2,3.18,1356.7,0.6594,1635,0
+5171010010,Denpasar,Denpasar Selatan,Sanur Kaja,10.1,3.73,329.8,0.4526,1650,0
+5171010008,Denpasar,Denpasar Selatan,Sanur Kauh,5.8,3.2,383.5,0.4375,1650,0
+5171010004,Denpasar,Denpasar Selatan,Serangan,3.9,2.87,483.5,0.0714,1634,0
+5171010003,Denpasar,Denpasar Selatan,Sesetan,7.5,3.02,650.0,0.7391,1726,1
+5171010005,Denpasar,Denpasar Selatan,Sidakarya,4.2,2.99,557.3,0.5752,1682,1
+5171020010,Denpasar,Denpasar Timur,Dangin Puri,28.0,2.79,700.7,0.8888,1834,0
+5171020001,Denpasar,Denpasar Timur,Dangin Puri Klod,19.1,3.57,281.1,0.7804,1802,0
+5171020003,Denpasar,Denpasar Timur,Kesiman,22.7,3.36,137.6,0.5781,1747,1
+5171020005,Denpasar,Denpasar Timur,Kesiman Kertalangu,22.8,3.83,880.0,0.5241,1712,1
+5171020004,Denpasar,Denpasar Timur,Kesiman Petilan,22.8,4.36,499.0,0.4576,1715,0
+5171020014,Denpasar,Denpasar Timur,Penatih,58.5,4.66,524.8,0.4271,1815,0
+5171020015,Denpasar,Denpasar Timur,Penatih Dangin Puri,49.6,4.11,50.6,0.2923,1782,0
+5171020006,Denpasar,Denpasar Timur,Sumerta,29.8,3.38,9.0,0.8803,1787,0
+5171020007,Denpasar,Denpasar Timur,Sumerta Kaja,35.2,3.56,541.6,0.8441,1822,0
+5171020008,Denpasar,Denpasar Timur,Sumerta Kauh,29.9,2.88,347.4,0.9674,1820,0
+5171020002,Denpasar,Denpasar Timur,Sumerta Kelod,18.0,3.83,813.7,0.6951,1778,0
+5171031004,Denpasar,Denpasar Utara,Dangin Puri Kaja,39.8,3.22,653.2,0.9391,1848,0
+5171031005,Denpasar,Denpasar Utara,Dangin Puri Kangin,37.9,3.17,851.3,0.8923,1835,0
+5171031003,Denpasar,Denpasar Utara,Dangin Puri Kauh,31.6,3.01,438.7,0.9189,1840,0
+5171031002,Denpasar,Denpasar Utara,Dauh Puri Kaja,35.1,3.93,89.9,0.8127,1844,0
+5171031007,Denpasar,Denpasar Utara,Peguyangan,56.0,4.52,261.5,0.4528,1848,0
+5171031010,Denpasar,Denpasar Utara,Peguyangan Kaja,76.5,5.56,128.0,0.3554,1869,0
+5171031011,Denpasar,Denpasar Utara,Peguyangan Kangin,64.3,5.18,202.0,0.406,1832,0
+5171031001,Denpasar,Denpasar Utara,Pemecutan Kaja,33.6,4.14,191.0,0.8903,1855,1
+5171031006,Denpasar,Denpasar Utara,Tonja,49.0,3.99,507.9,0.8589,1830,0
+5171031009,Denpasar,Denpasar Utara,Ubung Kaja,65.3,5.39,181.2,0.6649,1874,0
+5104020006,Gianyar,Blahbatuh,Belega,90.2,4.95,222.4,0.2228,1832,0
+5104020007,Gianyar,Blahbatuh,Blahbatuh,105.3,5.14,217.5,0.2965,1880,0
+5104020005,Gianyar,Blahbatuh,Bona,106.8,5.49,90.8,0.2131,1883,0
+5104020008,Gianyar,Blahbatuh,Buruan,131.1,5.18,1094.1,0.2505,1922,0
+5104020003,Gianyar,Blahbatuh,Keramas,48.1,4.38,239.0,0.2165,1719,1
+5104020004,Gianyar,Blahbatuh,Medahan,30.0,4.8,118.2,0.1724,1646,0
+5104020002,Gianyar,Blahbatuh,Pering,50.0,4.5,1148.5,0.1514,1725,1
+5104020001,Gianyar,Blahbatuh,Saba,51.4,6.37,562.7,0.1852,1733,0
+5104030007,Gianyar,Gianyar,Abianbase,101.4,5.15,538.8,0.2796,1830,0
+5104030011,Gianyar,Gianyar,Bakbakan,232.6,8.09,704.5,0.1115,1999,0
+5104030010,Gianyar,Gianyar,Bitera,151.4,6.18,49.7,0.2291,1953,1
+5104030008,Gianyar,Gianyar,Gianyar,127.6,4.37,999.0,0.7876,1928,0
+5104030001,Gianyar,Gianyar,Lebih,38.6,5.13,459.2,0.2543,1674,0
+5104030014,Gianyar,Gianyar,Petak,335.9,8.04,679.5,0.0952,2079,0
+5104030015,Gianyar,Gianyar,Petak Kaja,417.7,9.94,548.1,0.1318,2179,0
+5104030005,Gianyar,Gianyar,Samplangan,142.2,12.03,268.4,0.1552,1908,0
+5104030006,Gianyar,Gianyar,Serongga,64.1,4.77,435.0,0.2227,1720,1
+5104030012,Gianyar,Gianyar,Siangan,226.5,8.09,695.0,0.1291,1997,0
+5104030004,Gianyar,Gianyar,Sidan,159.5,11.92,806.4,0.1934,1914,0
+5104030016,Gianyar,Gianyar,Sumita,354.2,12.72,524.4,0.0888,2121,0
+5104030013,Gianyar,Gianyar,Suwat,296.3,9.92,437.6,0.1135,2070,0
+5104030017,Gianyar,Gianyar,Tegal Tugu,90.1,7.85,479.0,0.1207,1824,0
+5104030003,Gianyar,Gianyar,Temesi,70.1,6.42,453.2,0.1331,1780,0
+5104030002,Gianyar,Gianyar,Tulikup,64.6,6.27,661.3,0.163,1764,0
+5104070004,Gianyar,Payangan,Beresela,451.1,13.09,543.2,0.11,2242,1
+5104070007,Gianyar,Payangan,Buahan,509.6,21.6,659.6,0.0335,2266,0
+5104070008,Gianyar,Payangan,Buahan Kaja,716.3,23.08,1031.9,0.0218,2516,1
+5104070005,Gianyar,Payangan,Bukian,494.6,12.56,931.9,0.0459,2288,0
+5104070003,Gianyar,Payangan,Kelusa,380.5,10.9,637.9,0.0613,2157,0
+5104070009,Gianyar,Payangan,Kerta,796.4,18.69,40.0,0.0207,2633,0
+5104070002,Gianyar,Payangan,Melinggih,419.4,11.64,857.6,0.1741,2204,0
+5104070001,Gianyar,Payangan,Melinggih Kelod,361.6,12.89,891.1,0.1251,2139,0
+5104010010,Gianyar,Sukawati,Batuan,83.5,6.18,180.6,0.3121,1850,1
+5104010011,Gianyar,Sukawati,Batuan Kaler,100.1,5.39,234.0,0.1625,1900,0
+5104010001,Gianyar,Sukawati,Batubulan,49.0,4.71,221.7,0.49,1783,1
+5104010002,Gianyar,Sukawati,Batubulan Kangin,43.7,4.04,113.9,0.2734,1722,1
+5104010004,Gianyar,Sukawati,Guwang,37.8,3.95,553.7,0.2922,1709,1
+5104010007,Gianyar,Sukawati,Singapadu,81.7,4.31,697.0,0.2875,1850,0
+5104010009,Gianyar,Sukawati,Singapadu Kaler,134.7,5.35,10.3,0.236,1960,0
+5104010008,Gianyar,Sukawati,Singapadu Tengah,98.3,4.97,261.8,0.2098,1885,0
+5104010005,Gianyar,Sukawati,Sukawati,41.4,4.91,479.2,0.2776,1702,1
+5104040008,Gianyar,Tampaksiring,Manukaya,617.6,15.26,139.2,0.0726,2421,0
+5104040005,Gianyar,Tampaksiring,Pejeng Kaja,297.0,7.36,172.0,0.1179,2076,0
+5104040004,Gianyar,Tampaksiring,Pejeng Kangin,295.3,9.59,39.3,0.107,2056,0
+5104040001,Gianyar,Tampaksiring,Pejeng Kawan,216.8,8.07,487.8,0.1582,2019,0
+5104040003,Gianyar,Tampaksiring,Pejeng Kelod,206.8,8.25,347.9,0.1762,1994,0
+5104040006,Gianyar,Tampaksiring,Sanding,375.0,8.64,580.9,0.1795,2140,0
+5104040007,Gianyar,Tampaksiring,Tampaksiring,463.4,13.07,1031.1,0.1195,2249,0
+5104060004,Gianyar,Tegallalang,Kedisan,490.0,13.73,1297.9,0.0706,2275,0
+5104060001,Gianyar,Tegallalang,Keliki,313.7,12.86,562.9,0.1122,2121,0
+5104060003,Gianyar,Tegallalang,Kenderan,386.2,11.94,560.5,0.0795,2163,0
+5104060005,Gianyar,Tegallalang,Pupuan,722.8,15.0,1455.1,0.0299,2554,0
+5104060006,Gianyar,Tegallalang,Sebatu,681.0,17.47,661.7,0.0873,2488,0
+5104060007,Gianyar,Tegallalang,Taro,702.1,14.54,1134.7,0.0385,2539,0
+5104060002,Gianyar,Tegallalang,Tegallalang,355.3,11.14,111.4,0.1682,2125,0
+5104050008,Gianyar,Ubud,Kedewatan,275.8,13.62,680.1,0.1576,2068,0
+5104050002,Gianyar,Ubud,Lodtunduh,131.9,6.19,679.0,0.1858,1954,0
+5104050003,Gianyar,Ubud,Mas,147.1,5.03,289.4,0.2561,1960,1
+5104050004,Gianyar,Ubud,Peliatan,194.9,5.59,680.1,0.2894,2020,0
+5104050007,Gianyar,Ubud,Sayan,200.8,8.71,150.0,0.2185,2026,0
+5104050001,Gianyar,Ubud,Singekerta,167.0,5.97,124.4,0.1955,2002,1
