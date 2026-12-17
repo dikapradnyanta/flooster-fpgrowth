@@ -1,11 +1,12 @@
 """Jalankan sel notebook FP-Growth secara lokal (tanpa Colab).
 
-Skip sel yang butuh Colab (upload/download, pip) dan sel peta yang butuh
-folium/geopandas yang tidak terpasang.
+Sel upload/download dilewati, sel peta (folium) dilewati kalau folium tidak ada.
+Input dibaca dari data/fp_growth/, output ditulis ke hasil/.
 
-Jalankan: python run_notebook.py
+Jalankan: python preprocessing/run_notebook.py
 """
 import json
+import shutil
 import sys
 import types
 from pathlib import Path
@@ -13,7 +14,12 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")  # jangan buka window plot saat dijalankan lokal
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
+KERJA = ROOT / "data" / "fp_growth"   # notebook membaca file dari cwd
+HASIL = ROOT / "hasil"                # output notebook dikumpulkan di sini
+KELUARAN = ("aturan.csv", "perbandingan_kombinasi.csv", "prioritas.csv",
+            "desa_tanpa_label.csv", "kesimpulan.txt", "peta_flooster.html")
+
 nb = json.loads((ROOT / "flooster_fpgrowth.ipynb").read_text(encoding="utf-8"))
 
 # stub google.colab supaya sel upload/download bisa jalan lokal
@@ -31,6 +37,8 @@ if "google" not in sys.modules:
 
 SKIP = ("!pip", "import folium")
 ns = {"__name__": "__main__"}
+import os
+os.chdir(KERJA)
 for i, cell in enumerate(nb["cells"], 1):
     if cell["cell_type"] != "code":
         continue
@@ -40,4 +48,11 @@ for i, cell in enumerate(nb["cells"], 1):
         continue
     print(f"--- sel {i}")
     exec(compile(src, f"<sel {i}>", "exec"), ns)
+
+HASIL.mkdir(exist_ok=True)
+for nama in KELUARAN:
+    p = KERJA / nama
+    if p.exists():
+        shutil.move(str(p), HASIL / nama)
+        print("hasil:", nama)
 print("\nSelesai tanpa error.")

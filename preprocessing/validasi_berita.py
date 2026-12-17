@@ -1,15 +1,15 @@
 """Validasi hasil crawl: dedup (lokasi+waktu), konsistensi label, ringkasan.
 
-Jalankan: python validasi_berita.py
+Jalankan: python preprocessing/validasi_berita.py
 """
 from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent
-ekstraksi = pd.read_csv(ROOT / "data/berita_ekstraksi.csv", dtype=str).fillna("")
-label = pd.read_csv(ROOT / "label_banjir.csv", dtype={"kode_desa": str})
-events = pd.read_csv(ROOT / "kejadian_banjir.csv", dtype=str)
+ROOT = Path(__file__).resolve().parent.parent
+ekstraksi = pd.read_csv(ROOT / "data/berita/berita_ekstraksi.csv", dtype=str).fillna("")
+label = pd.read_csv(ROOT / "data/fp_growth/label_banjir.csv", dtype={"kode_desa": str})
+events = pd.read_csv(ROOT / "data/fp_growth/kejadian_banjir.csv", dtype=str)
 
 
 def main():

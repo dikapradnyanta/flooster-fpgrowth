@@ -38,7 +38,8 @@ The result is a list of villages to verify in the field, not a claim that those 
 
 Coverage: Badung, Denpasar, and Gianyar regencies, Bali, Indonesia.
 
-Input files are read at runtime from the Colab session and are not committed to this repository.
+Input files are read at runtime from the working directory (the Colab session root, or
+`data/fp_growth/` when the notebook is run locally).
 
 | File | Required | Content |
 | --- | --- | --- |
@@ -49,6 +50,8 @@ Input files are read at runtime from the Colab session and are not committed to 
 | `kejadian_banjir.csv` | No | `kode_desa`, `tanggal_kejadian`, one row per flood event |
 | `desa.csv` | No | `kode_desa`, `latitude`, `longitude`, used by the map section |
 | `batas_desa.geojson` | No | Village boundary polygons with a `kode_desa` property, used by the map section |
+
+All seven files live in `data/fp_growth/` in this repository.
 
 `transaksi_persentil.csv` uses data-driven cutoffs: elevation is split at the 33rd and 67th
 percentiles (`elevasi_rendah`, `elevasi_sedang`, `elevasi_tinggi`), `landai` and `dekat_sungai`
@@ -73,7 +76,7 @@ The target item is `pernah_banjir`.
 ## News data preprocessing
 
 The flood labels come from news reports, so the news corpus was crawled and preprocessed as
-part of this project. The full write-up is in [`data/CATATAN.md`](data/CATATAN.md);
+part of this project. The full write-up is in [`docs/CATATAN.md`](docs/CATATAN.md);
 this section is the summary.
 
 | Item | Value |
@@ -86,7 +89,7 @@ this section is the summary.
 Deduplication rule: **one location plus one time counts as one event**. The key is
 (`kode_desa`, `tanggal_kejadian`), not the URL. The same flood covered by several articles, or
 covered under two regencies, stays a single event; the URLs are kept as evidence in
-`data/berita_ekstraksi.csv` but do not increase the event count.
+`data/berita/berita_ekstraksi.csv` but do not increase the event count.
 
 The event date is taken from the sentence describing the flood inside the article body, not from
 the publication date. Publication date is only a fallback and is flagged as such in the
@@ -103,21 +106,21 @@ The label file was **not** changed. Of the 48 villages labelled as flooded, 40 a
 the crawl; 8 are not, and 4 of those 8 do not appear in any of the 181 articles at all, so the
 original manual labelling came from evidence outside this URL set. Conversely, 35 villages
 currently labelled 0 appear in the articles; they are listed with their supporting URLs in
-`data/kandidat_label_baru.csv` for manual review.
+`data/berita/kandidat_label_baru.csv` for manual review.
 
 Scripts:
 
 ```bash
-python crawl_berita.py crawl     # fetch article HTML into data/raw_html/
-python crawl_berita.py ekstrak   # extract fields from the cached HTML
-python validasi_berita.py         # consistency report against label_banjir.csv
-python kandidat_label.py          # villages labelled 0 that the crawl detects
-python run_notebook.py            # run the notebook locally, without Colab
+python preprocessing/crawl_berita.py crawl     # fetch article HTML into data/berita/raw_html/
+python preprocessing/crawl_berita.py ekstrak   # extract fields from the cached HTML
+python preprocessing/validasi_berita.py         # consistency report against label_banjir.csv
+python preprocessing/kandidat_label.py          # villages labelled 0 that the crawl detects
+python preprocessing/run_notebook.py            # run the notebook locally, without Colab
 ```
 
 The crawl and the extraction are separate steps on purpose: the cache holds raw HTML, so
 extraction rules can be changed and re-run without fetching again. The raw HTML cache is
-not committed (35 MB); `python crawl_berita.py crawl` rebuilds it.
+not committed (35 MB); `python preprocessing/crawl_berita.py crawl` rebuilds it.
 
 ## Method
 
@@ -196,13 +199,16 @@ with regency, district, and village names.
 
 ## Outputs
 
+The notebook writes its results to the working directory. When it is run locally through
+`preprocessing/run_notebook.py`, the result files are collected in `hasil/`.
+
 | File | Content |
 | --- | --- |
-| `aturan.csv` | Kept association rules with support, confidence, lift, number of villages, raw and corrected p-value, significance flag, and stability |
-| `prioritas.csv` | Villages without a flood record that match stable and significant rules |
-| `desa_tanpa_label.csv` | Villages with an unknown flood label, listed separately |
-| `perbandingan_kombinasi.csv` | Summary of every threshold combination: number of rules, mean stability, median lift |
-| `kesimpulan.txt` | Automatically generated conclusion text |
+| `hasil/aturan.csv` | Kept association rules with support, confidence, lift, number of villages, raw and corrected p-value, significance flag, and stability |
+| `hasil/prioritas.csv` | Villages without a flood record that match stable and significant rules |
+| `hasil/desa_tanpa_label.csv` | Villages with an unknown flood label, listed separately |
+| `hasil/perbandingan_kombinasi.csv` | Summary of every threshold combination: number of rules, mean stability, median lift |
+| `hasil/kesimpulan.txt` | Automatically generated conclusion text |
 | `peta_flooster.html` | Interactive map of villages, generated when coordinates are provided |
 
 Two plots are displayed: the ten rules with the highest lift, and a support versus confidence
@@ -216,22 +222,17 @@ coordinates are available.
 | `flooster_fpgrowth.ipynb` | Main notebook, sections 1 to 11 |
 | `README.md` | This file |
 | `LICENSE` | MIT License |
-| `data/CATATAN.md` | Full write-up of the news crawl and preprocessing |
-| `data/berita_banjir_mentah.csv` | Raw URL list (181 rows) |
-| `data/berita_ekstraksi.csv` | Per-article extraction output (181 rows, 17 columns) |
-| `data/kandidat_label_baru.csv` | Villages labelled 0 that the crawl detects, with evidence |
-| `data/raw_html/` | Cached article HTML, rebuilt by `crawl_berita.py crawl`, not committed |
-| `crawl_berita.py` | Two-stage crawler and extractor for the news articles |
-| `validasi_berita.py` | Consistency report against `label_banjir.csv` |
-| `kandidat_label.py` | Builds the candidate label list with supporting URLs |
-| `run_notebook.py` | Runs the notebook locally, without Colab |
-| `label_banjir.csv` | Flood label per village |
-| `dataset_desa.csv` | Village characteristics and coordinates |
-| `transaksi.csv` | Transaction matrix, fixed thresholds |
-| `transaksi_persentil.csv` | Transaction matrix, percentile thresholds |
-| `kejadian_banjir.csv` | Flood events, one row per village and date |
-| `desa.csv` | Village coordinates for the map |
-| `batas_desa.geojson` | Village boundaries for the map |
+| `docs/CATATAN.md` | Full write-up of the news crawl and preprocessing |
+| `data/fp_growth/` | Input files for the notebook: labels, village data, transaction matrices, flood events, map data |
+| `data/berita/berita_banjir_mentah.csv` | Raw URL list (181 rows) |
+| `data/berita/berita_ekstraksi.csv` | Per-article extraction output (181 rows, 17 columns) |
+| `data/berita/kandidat_label_baru.csv` | Villages labelled 0 that the crawl detects, with evidence |
+| `data/berita/raw_html/` | Cached article HTML, rebuilt by `preprocessing/crawl_berita.py crawl`, not committed |
+| `preprocessing/crawl_berita.py` | Two-stage crawler and extractor for the news articles |
+| `preprocessing/validasi_berita.py` | Consistency report against `label_banjir.csv` |
+| `preprocessing/kandidat_label.py` | Builds the candidate label list with supporting URLs |
+| `preprocessing/run_notebook.py` | Runs the notebook locally, without Colab |
+| `hasil/` | Results written by the notebook, regenerated on every run |
 
 ## Requirements
 
@@ -253,16 +254,17 @@ preinstalled in Google Colab.
    https://colab.research.google.com/github/dikapradnyanta/flooster-fpgrowth/blob/main/flooster_fpgrowth.ipynb
    ```
 
-2. Run the setup cells. When section 2 runs, upload the CSV files listed above into the session.
+2. Run the setup cells. When section 2 runs, upload the CSV files from `data/fp_growth/` into
+   the session.
 3. Run all cells in order. The notebook validates inputs before mining and stops with a clear
    message when a required file or column is missing.
 4. Review `aturan.csv` and `prioritas.csv`, then download the outputs in the final section.
 5. Section 11 builds the HTML map and needs `desa.csv` (or latitude and longitude columns in
    `dataset_desa.csv`). Skip that section when coordinates are not available.
 
-To run it outside Colab, put the CSV files in the repository root and use
-`python run_notebook.py`, which executes every cell in order and skips only the Colab upload,
-download, and Folium map cells.
+To run it outside Colab, use `python preprocessing/run_notebook.py`. It executes every cell in
+order against the files in `data/fp_growth/`, skips only the Colab upload, download, and Folium
+map cells, and collects the result files in `hasil/`.
 
 ## Result on the shipped data
 

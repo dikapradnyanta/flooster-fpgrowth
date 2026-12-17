@@ -1,12 +1,12 @@
 """Crawl + ekstraksi data berita banjir Bali Selatan.
 
 Dua tahap dipisah supaya ekstraksi bisa diulang tanpa fetch ulang:
-  1. crawl  -> data/raw_html/<hash>.html  (respon HTML mentah per URL)
-  2. ekstrak-> data/berita_ekstraksi.csv + kejadian_banjir.csv
+  1. crawl  -> data/berita/raw_html/<hash>.html  (respon HTML mentah per URL)
+  2. ekstrak-> data/berita/berita_ekstraksi.csv + data/fp_growth/kejadian_banjir.csv
 
 Jalankan:
-  python crawl_berita.py crawl     # tahap 1 (butuh internet)
-  python crawl_berita.py ekstrak   # tahap 2 (offline, dari cache HTML)
+  python preprocessing/crawl_berita.py crawl     # tahap 1 (butuh internet)
+  python preprocessing/crawl_berita.py ekstrak   # tahap 2 (offline, dari cache HTML)
 """
 import hashlib
 import json
@@ -19,9 +19,11 @@ import pandas as pd
 import requests
 from bs4 import BeautifulSoup
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
-RAW = DATA / "raw_html"
+BERITA = DATA / "berita"
+FPG = DATA / "fp_growth"
+RAW = BERITA / "raw_html"
 BULAN = {n: i for i, n in enumerate(
     ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli",
      "Agustus", "September", "Oktober", "November", "Desember"], 1)}
@@ -52,7 +54,7 @@ def jalur_cache(url):
 
 def crawl():
     RAW.mkdir(parents=True, exist_ok=True)
-    berita = pd.read_csv(DATA / "berita_banjir_mentah.csv", dtype=str)
+    berita = pd.read_csv(BERITA / "berita_banjir_mentah.csv", dtype=str)
     url_unik = berita.drop_duplicates("Link")
     sesi = requests.Session()
     sesi.headers.update(UA)
@@ -351,8 +353,8 @@ def cari_angka(isi, pola):
 
 
 def ekstrak():
-    berita = pd.read_csv(DATA / "berita_banjir_mentah.csv", dtype=str)
-    desa = pd.read_csv(ROOT / "dataset_desa.csv", dtype={"kode_desa": str})
+    berita = pd.read_csv(BERITA / "berita_banjir_mentah.csv", dtype=str)
+    desa = pd.read_csv(FPG / "dataset_desa.csv", dtype={"kode_desa": str})
     url_unik = berita.drop_duplicates("Link")
     # nama desa yang sekaligus nama kecamatan atau kabupaten -> perlu silang wilayah
     ambigu = set(desa.desa) & (set(desa.kecamatan) | set(desa.kabupaten))
@@ -411,7 +413,7 @@ def ekstrak():
         print(f"{i}/{len(url_unik)} {rec['status']:11s} {url[:85]}", flush=True)
 
     ekstraksi = pd.DataFrame(hasil)
-    ekstraksi.to_csv(DATA / "berita_ekstraksi.csv", index=False)
+    ekstraksi.to_csv(BERITA / "berita_ekstraksi.csv", index=False)
 
     # dedup kejadian: satu lokasi + satu waktu = satu kejadian
     kejadian = []
@@ -422,7 +424,7 @@ def ekstrak():
             kejadian.append({"kode_desa": kode, "tanggal_kejadian": r.tanggal})
     events = (pd.DataFrame(kejadian, columns=["kode_desa", "tanggal_kejadian"])
               .drop_duplicates().sort_values(["tanggal_kejadian", "kode_desa"]))
-    events.to_csv(ROOT / "kejadian_banjir.csv", index=False)
+    events.to_csv(FPG / "kejadian_banjir.csv", index=False)
 
     print("\nRINGKASAN")
     print("URL unik:", len(url_unik))

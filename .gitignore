@@ -1,12 +1,9 @@
 # cache HTML mentah (35 MB) — hasil crawl, bisa dibuat ulang
-data/raw_html/
+data/berita/raw_html/
 
-# keluaran notebook
-aturan.csv
-perbandingan_kombinasi.csv
-prioritas.csv
-desa_tanpa_label.csv
-kesimpulan.txt
+# keluaran notebook (dihasilkan ulang tiap run)
+hasil/*
+!hasil/.gitkeep
 
 __pycache__/
 *.pyc

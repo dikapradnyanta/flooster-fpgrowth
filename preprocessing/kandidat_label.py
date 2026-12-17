@@ -1,18 +1,20 @@
 """Buat kandidat label baru dari hasil crawl + laporan desa berlabel 1 yang tak terdeteksi.
 
-Jalankan: python kandidat_label.py
+Jalankan: python preprocessing/kandidat_label.py
 """
 from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
+BERITA = DATA / "berita"
+FPG = DATA / "fp_growth"
 
-ekstraksi = pd.read_csv(DATA / "berita_ekstraksi.csv", dtype=str).fillna("")
-events = pd.read_csv(ROOT / "kejadian_banjir.csv", dtype=str)
-label = pd.read_csv(ROOT / "label_banjir.csv", dtype={"kode_desa": str})
-desa = pd.read_csv(ROOT / "dataset_desa.csv", dtype={"kode_desa": str}).set_index("kode_desa")
+ekstraksi = pd.read_csv(BERITA / "berita_ekstraksi.csv", dtype=str).fillna("")
+events = pd.read_csv(FPG / "kejadian_banjir.csv", dtype=str)
+label = pd.read_csv(FPG / "label_banjir.csv", dtype={"kode_desa": str})
+desa = pd.read_csv(FPG / "dataset_desa.csv", dtype={"kode_desa": str}).set_index("kode_desa")
 
 l1 = set(label.loc[label.pernah_banjir == 1, "kode_desa"])
 l0 = set(label.loc[label.pernah_banjir == 0, "kode_desa"])
@@ -33,7 +35,7 @@ for kode in sorted(terdeteksi & l0):
         "sumber": " | ".join(art.url.head(3)),
     })
 kandidat = pd.DataFrame(baris)
-kandidat.to_csv(DATA / "kandidat_label_baru.csv", index=False)
+kandidat.to_csv(BERITA / "kandidat_label_baru.csv", index=False)
 
 hilang = sorted(l1 - terdeteksi)
 print("Kandidat label baru:", len(kandidat))
