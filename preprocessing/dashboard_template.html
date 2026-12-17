@@ -75,7 +75,7 @@ button{font-family:inherit}
 .bubbles button.on{background:var(--primary-soft)}
 .bubbles .dot{display:grid;place-items:center;border-radius:50%;font-weight:700;font-size:12px}
 .bubbles .lb{font-size:12px;color:var(--muted)}
-.rank{list-style:none;margin:0;padding:0 4px;max-height:176px;overflow-y:auto}
+.rank{list-style:none;margin:0;padding:0 4px;max-height:280px;overflow-y:auto;overscroll-behavior:contain}
 .rank li{padding:4px 0}
 .rank li+li{border-top:1px solid var(--outline)}
 .rank button{width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
@@ -473,7 +473,7 @@ document.getElementById("bubbles").innerHTML=dist.map(([k,v],i)=>{
 }).join("");
 
 function renderRank(){
-  const rows=(activeKab==="Semua"?PRIO:PRIO.filter(v=>v.kab===activeKab)).slice(0,6);
+  const rows=activeKab==="Semua"?PRIO:PRIO.filter(v=>v.kab===activeKab);
   rankEl.innerHTML=rows.map((v,i)=>{
     const d=Math.round((v.lift/META.median_lift_terpilih-1)*100);
     return `<li><button data-kode="${v.kode}" class="${v.kode===selectedKode?"on":""}">
