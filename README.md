@@ -38,8 +38,7 @@ The result is a list of villages to verify in the field, not a claim that those 
 
 Coverage: Badung, Denpasar, and Gianyar regencies, Bali, Indonesia.
 
-All input files are CSV and are read at runtime from the Colab session. They are not committed to
-this repository.
+Input files are read at runtime from the Colab session and are not committed to this repository.
 
 | File | Required | Content |
 | --- | --- | --- |
@@ -48,6 +47,8 @@ this repository.
 | `transaksi.csv` | Yes | `kode_desa`, the seven binary items, `pernah_banjir`, using fixed discretization thresholds |
 | `transaksi_persentil.csv` | Recommended | Same structure as `transaksi.csv`, using percentile-based thresholds (needed for the full 18-setting comparison) |
 | `kejadian_banjir.csv` | No | `kode_desa`, `tanggal_kejadian`, one row per flood event |
+| `desa.csv` | No | `kode_desa`, `latitude`, `longitude`, used by the map section |
+| `batas_desa.geojson` | No | Village boundary polygons with a `kode_desa` property, used by the map section |
 
 `transaksi_persentil.csv` uses data-driven cutoffs: elevation is split at the 33rd and 67th
 percentiles (`elevasi_rendah`, `elevasi_sedang`, `elevasi_tinggi`), `landai` and `dekat_sungai`
@@ -150,15 +151,17 @@ with regency, district, and village names.
 | `desa_tanpa_label.csv` | Villages with an unknown flood label, listed separately |
 | `perbandingan_kombinasi.csv` | Summary of every threshold combination: number of rules, mean stability, median lift |
 | `kesimpulan.txt` | Automatically generated conclusion text |
+| `peta_flooster.html` | Interactive map of villages, generated when coordinates are provided |
 
 Two plots are displayed: the ten rules with the highest lift, and a support versus confidence
-scatter plot for the full rule set.
+scatter plot for the full rule set. Section 11 also builds an interactive Folium map when village
+coordinates are available.
 
 ## Repository contents
 
 | Path | Description |
 | --- | --- |
-| `flooster_fpgrowth.ipynb` | Main notebook, sections 1 to 10 |
+| `flooster_fpgrowth.ipynb` | Main notebook, sections 1 to 11 |
 | `README.md` | This file |
 | `LICENSE` | MIT License |
 
@@ -169,8 +172,10 @@ scatter plot for the full rule set.
 - `mlxtend`
 - `scipy`
 - `matplotlib`
+- `folium` (for the map section)
 
-The first notebook cell installs `mlxtend`. The remaining packages are preinstalled in Google Colab.
+The notebook installs `mlxtend` and `folium` in its setup cells. The remaining packages are
+preinstalled in Google Colab.
 
 ## How to run
 
@@ -184,6 +189,8 @@ The first notebook cell installs `mlxtend`. The remaining packages are preinstal
 3. Run all cells in order. The notebook validates inputs before mining and stops with a clear
    message when a required file or column is missing.
 4. Review `aturan.csv` and `prioritas.csv`, then download the outputs in the final section.
+5. Section 11 builds the HTML map and needs `desa.csv` (or latitude and longitude columns in
+   `dataset_desa.csv`). Skip that section when coordinates are not available.
 
 ## Notebook structure
 
@@ -202,6 +209,7 @@ The first notebook cell installs `mlxtend`. The remaining packages are preinstal
 | 9 | Plots |
 | 9b | Automatically generated conclusion |
 | 10 | Output download |
+| 11 | Interactive HTML map (Folium), requires village coordinates |
 
 ## Interpretation and limitations
 
