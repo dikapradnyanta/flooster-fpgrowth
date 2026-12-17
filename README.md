@@ -218,11 +218,12 @@ coordinates are available.
 ## Interactive dashboard
 
 `visualization/index.html` is a single-file dashboard of the priority villages on a real village
-choropleth (158 villages from `data/fp_growth/batas_desa.geojson`), following the Flooster design
-system. The main map shows only the 27 priority villages, with a bottom-left inset of all of South
-Bali for context, a ranking list, the selected combination, top rules, regency bars, and a metric
-dock. Everything is computed from `hasil/` and the GeoJSON; no external data or build step is needed
-at runtime (ECharts 5.5.1 and fonts load from CDN).
+choropleth (158 villages from `data/fp_growth/batas_desa.geojson`). The map fills the viewport:
+priority villages are coloured by the number of matching rules, the remaining villages stay visible
+in a dimmed blue. A floating left rail carries the title, the selected village, the full priority
+ranking with regency filters, and the colour legend; the right rail shows the selected rule set,
+the top rules, and the regency distribution. Everything is computed from `hasil/` and the GeoJSON;
+no external data or build step is needed at runtime (ECharts 5.5.1 and fonts load from CDN).
 
 Rebuild after the notebook results change:
 
