@@ -67,6 +67,10 @@ button{font-family:inherit}
 .rail-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .rail-hd h2{font-size:15px;font-weight:600;letter-spacing:-.01em}
 .rail-hd p{font-size:12px;color:var(--muted);margin-top:2px}
+.rail-hd .reset{border:0;background:var(--primary-soft);color:var(--on-primary-soft);
+  border-radius:var(--r-full);padding:2px 10px;font-size:12px;font-weight:500;cursor:pointer;
+  transition:background .12s ease-out}
+.rail-hd .reset:hover{background:#C7DCFB}
 .bubbles{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:8px;
   background:var(--surface-2);border:1px solid var(--outline);border-radius:var(--r-md)}
 .bubbles button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;
@@ -103,9 +107,11 @@ button{font-family:inherit}
 .vcard .row2 .items{font-size:12px;color:var(--muted);line-height:1.4;min-width:0}
 .vcard .row2 .rules{font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}
 
-/* legend */
-.legend{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px;
-  border-radius:var(--r-md)}
+/* legend mengambang di kanan bawah peta */
+.legend{position:absolute;right:16px;bottom:16px;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(10px);
+  border:1px solid var(--outline);border-radius:var(--r-full);box-shadow:var(--sh-float)}
 .legend .bar{flex:1;height:8px;border-radius:var(--r-full);
   background:linear-gradient(90deg,var(--map-low),var(--map-mid),var(--map-high))}
 .legend span{font-size:12px;color:var(--muted);white-space:nowrap}
@@ -234,18 +240,14 @@ pre{margin:0;padding:16px;background:var(--surface);border:1px solid var(--outli
             <h2>Desa Prioritas</h2>
             <p>Verifikasi Mitigasi</p>
           </div>
+          <button class="reset" id="reset-filter" type="button" hidden>Semua</button>
           <span class="meta tnum" id="prio-badge">–</span>
         </div>
         <div class="bubbles" id="bubbles"></div>
         <ul class="rank scroll-y" id="rank"></ul>
       </article>
 
-      <!-- legend -->
-      <div class="card legend">
-        <span class="tnum">0%</span>
-        <div class="bar"></div>
-        <span class="hi tnum" id="legend-hi"></span>
-      </div>
+      <!-- legend dipindah ke kanan bawah peta -->
     </aside>
 
     <!-- kolom tengah: peta terbuka -->
@@ -277,6 +279,12 @@ pre{margin:0;padding:16px;background:var(--surface);border:1px solid var(--outli
         <div class="dist" id="k-dist"></div>
       </article>
     </aside>
+  </div>
+
+  <div class="legend">
+    <span class="tnum">0%</span>
+    <div class="bar"></div>
+    <span class="hi tnum" id="legend-hi"></span>
   </div>
 </div>
 
@@ -439,7 +447,12 @@ chart.setOption(mainOption());
 /* interaksi */
 chart.on("click",p=>{
   const d=GEOIDX[p.name]; if(!d) return;
-  if(d.n>0) selectVillage(p.name);
+  if(d.n>0){
+    if(activeKab!=="Semua"&&d.kabupaten!==activeKab){
+      activeKab=d.kabupaten; applyFilter();
+    }
+    selectVillage(p.name);
+  }
   else if(d.kabupaten) setKab(d.kabupaten);
 });
 chart.on("mouseover",p=>{
@@ -490,13 +503,17 @@ function renderRank(){
   rankEl.querySelectorAll("button").forEach(b=>b.onclick=()=>selectVillage(b.dataset.kode));
 }
 
-function selectVillage(kode){
+function selectVillage(kode, scroll=true){
   const v=PRIO.find(x=>x.kode===kode); if(!v) return;
   selectedKode=kode;
   showCard(v);
   renderRank();
   chart.dispatchAction({type:"downplay",seriesIndex:0});
   chart.dispatchAction({type:"highlight",seriesIndex:0,name:kode});
+  if(scroll){
+    const el=rankEl.querySelector("button.on");
+    if(el) el.scrollIntoView({block:"nearest"});
+  }
 }
 
 function setKab(kab){
@@ -506,6 +523,7 @@ function setKab(kab){
 
 function applyFilter(){
   document.querySelectorAll("#bubbles button").forEach(b=>b.classList.toggle("on",b.dataset.kab===activeKab));
+  document.getElementById("reset-filter").hidden = activeKab==="Semua";
   document.getElementById("prio-badge").textContent=
     (activeKab==="Semua"?META.total_prioritas:(META.distribusi[activeKab]||0))+" desa";
 
@@ -518,6 +536,10 @@ function applyFilter(){
   if(selectedKode) chart.dispatchAction({type:"highlight",seriesIndex:0,name:selectedKode});
 }
 
+document.getElementById("reset-filter").addEventListener("click",()=>{
+  activeKab="Semua";
+  applyFilter();
+});
 document.getElementById("bubbles").addEventListener("click",e=>{
   const b=e.target.closest("button"); if(!b) return;
   activeKab = activeKab===b.dataset.kab ? "Semua" : b.dataset.kab;
