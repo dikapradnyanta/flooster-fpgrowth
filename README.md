@@ -215,6 +215,25 @@ Two plots are displayed: the ten rules with the highest lift, and a support vers
 scatter plot for the full rule set. Section 11 also builds an interactive Folium map when village
 coordinates are available.
 
+## Interactive dashboard
+
+`visualization/index.html` is a single-file dashboard of the priority villages on a real village
+choropleth (158 villages from `data/fp_growth/batas_desa.geojson`), following the Flooster design
+system. The main map shows only the 27 priority villages, with a bottom-left inset of all of South
+Bali for context, a ranking list, the selected combination, top rules, regency bars, and a metric
+dock. Everything is computed from `hasil/` and the GeoJSON; no external data or build step is needed
+at runtime (ECharts 5.5.1 and fonts load from CDN).
+
+Rebuild after the notebook results change:
+
+```
+python preprocessing/build_dashboard.py
+```
+
+The builder reads `preprocessing/dashboard_template.html`, simplifies the village boundaries
+(Douglas-Peucker, ~71k to ~6.5k points), and writes `visualization/index.html` (~224 KB). To publish
+on GitHub Pages, set Settings → Pages → Deploy from a branch → `main` / `/visualization`.
+
 ## Repository contents
 
 | Path | Description |
@@ -232,6 +251,9 @@ coordinates are available.
 | `preprocessing/validasi_berita.py` | Consistency report against `label_banjir.csv` |
 | `preprocessing/kandidat_label.py` | Builds the candidate label list with supporting URLs |
 | `preprocessing/run_notebook.py` | Runs the notebook locally, without Colab |
+| `preprocessing/build_dashboard.py` | Builds `visualization/index.html` from the template and `hasil/` |
+| `preprocessing/dashboard_template.html` | HTML/CSS/JS template for the interactive dashboard |
+| `visualization/index.html` | Generated single-file dashboard, deployable to GitHub Pages |
 | `hasil/` | Results written by the notebook, regenerated on every run |
 
 ## Requirements

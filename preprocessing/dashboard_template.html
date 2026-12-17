@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flooster — Prioritas Mitigasi Banjir Bali Selatan (FP-Growth)</title>
+<meta name="description" content="Dashboard interaktif prioritas mitigasi banjir Bali Selatan (Badung, Denpasar, Gianyar) berbasis aturan asosiasi FP-Growth.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EFF6FF; --surface:#FFFFFF; --surface-2:#F8FAFC;
+  --primary:#2563EB; --on-primary:#FFFFFF; --primary-soft:#DBEAFE; --on-primary-soft:#1E3A8A;
+  --secondary:#60A5FA; --map-low:#DBEAFE; --map-mid:#60A5FA; --map-high:#1D4ED8;
+  --text:#1F2937; --muted:#6B7280; --outline:#E5E7EB; --outline-2:#BFDBFE;
+  --success:#047857; --error:#DC2626;
+  --r-sm:6px; --r-md:12px; --r-full:9999px;
+  --sh-card:0 1px 3px rgba(0,0,0,.08);
+  --sh-float:0 10px 25px -5px rgba(37,99,235,.12), 0 4px 10px -2px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box}
+html,body{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar,.scroll-y::-webkit-scrollbar{width:0;height:0;display:none}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:13px;line-height:1.55;-webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,p{margin:0}
+.mono{font-family:"Red Hat Mono",ui-monospace,monospace}
+.tnum{font-variant-numeric:tabular-nums}
+button{font-family:inherit}
+
+/* ===== panggung peta full-viewport ===== */
+.stage{position:relative;height:100vh;min-height:640px;overflow:hidden;padding:16px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+#map{position:absolute;inset:0;z-index:0;background:var(--bg)}
+.hud{position:relative;z-index:10;pointer-events:none;flex:1;min-height:0;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.hud>*{pointer-events:auto}
+
+/* kartu */
+.card{background:var(--surface);border:1px solid var(--outline);border-radius:var(--r-md);box-shadow:var(--sh-float)}
+
+/* rail kiri */
+.rail{width:300px;max-height:100%;display:flex;flex-direction:column;gap:12px;padding:16px;overflow:hidden}
+.rail-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.rail-hd h2{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.rail-hd p{font-size:12px;color:var(--muted);margin-top:2px}
+.bubbles{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:8px;
+  background:var(--surface-2);border:1px solid var(--outline);border-radius:var(--r-md)}
+.bubbles button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:4px 2px;border-radius:var(--r-sm);cursor:pointer;transition:background .12s ease-out}
+.bubbles button:hover{background:var(--surface)}
+.bubbles button.on{background:var(--primary-soft)}
+.bubbles .dot{display:grid;place-items:center;border-radius:50%;font-weight:700;font-size:12px}
+.bubbles .lb{font-size:12px;color:var(--muted)}
+.rank{list-style:none;margin:0;padding:0;flex:1;min-height:0;overflow-y:auto}
+.rank li{padding:4px 0}
+.rank li+li{border-top:1px solid var(--outline)}
+.rank button{width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
+  padding:6px 8px;border:0;background:none;border-radius:var(--r-sm);text-align:left;cursor:pointer;
+  transition:background .12s ease-out,box-shadow .12s ease-out}
+.rank button:hover{background:var(--surface-2)}
+.rank button.on{background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--primary)}
+.rank .no{flex:none;width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;
+  display:grid;place-items:center;font-size:12px;font-weight:600}
+.rank .nm{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank .mt{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank .side{flex:none;text-align:right;white-space:nowrap;font-size:12px}
+.rank .side .lift{display:block;color:var(--primary);font-weight:600}
+.rank .side .up{color:var(--success);font-weight:500}
+.rank .side .down{color:var(--error);font-weight:500}
+
+/* kolom tengah: teks tembus klik, hanya kontrol yang interaktif */
+.center{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:space-between;
+  padding:4px 0;pointer-events:none}
+.center>*{pointer-events:none}
+.center-top{display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap}
+.center-top .tt{display:flex;flex-direction:column;gap:2px}
+.center-top .sub{font-size:12px;font-weight:500;color:var(--on-primary-soft)}
+.center-top h1{font-size:20px;font-weight:700;letter-spacing:-.015em}
+.pills{display:flex;gap:8px;pointer-events:auto}
+.pills button{border:0;background:transparent;color:var(--text);border-radius:var(--r-full);
+  padding:4px 16px;font-size:13px;line-height:18px;font-weight:500;cursor:pointer;
+  transition:background .12s ease-out,color .12s ease-out}
+.pills button:hover{background:var(--surface)}
+.pills button.on{background:var(--primary);color:var(--on-primary)}
+.center-bot{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;pointer-events:none}
+.vcard{width:240px;padding:12px;border:1px solid var(--outline-2);border-radius:var(--r-md);
+  box-shadow:var(--sh-float);pointer-events:auto}
+.vcard .row1{display:flex;align-items:baseline;gap:4px;margin-bottom:4px}
+.vcard .row1 b{font-size:14px;font-weight:600}
+.vcard .row1 span{font-size:12px;color:var(--muted)}
+.vcard .row2{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}
+.vcard .row2 b{font-size:18px;font-weight:600;color:var(--primary);line-height:24px}
+.vcard .row2 span{font-size:12px;color:var(--muted)}
+.vcard .items{font-size:12px;color:var(--muted);line-height:1.35;word-break:break-word}
+.legend{display:flex;align-items:center;gap:12px;padding:4px 16px;background:var(--surface);
+  border:1px solid var(--outline);border-radius:var(--r-full);box-shadow:var(--sh-card);white-space:nowrap;pointer-events:auto}
+.legend .bar{width:144px;height:8px;border-radius:var(--r-full);
+  background:linear-gradient(90deg,var(--map-low),var(--map-mid),var(--map-high))}
+.legend span{font-size:12px;color:var(--muted)}
+.legend span.hi{color:var(--text);font-weight:500}
+
+/* inset peta konteks */
+.inset{width:210px;padding:10px;pointer-events:auto}
+.inset-hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.inset-hd b{font-size:12px;font-weight:600}
+.inset-hd span{font-size:11px;color:var(--muted)}
+#map-inset{width:188px;height:168px;cursor:pointer}
+.inset p{margin-top:6px;font-size:11px;color:var(--muted);text-align:center}
+
+/* rail kanan */
+.rail-r{width:300px;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.panel{padding:16px;display:flex;flex-direction:column;gap:8px}
+.panel header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.panel h3{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.panel .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.panel .meta{font-size:12px;color:var(--muted);white-space:nowrap}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:8px;border-top:1px solid var(--outline)}
+.kv span{display:block;font-size:12px;color:var(--muted)}
+.kv b{font-size:14px;font-weight:600}
+.kv b.acc{color:var(--primary)}
+.rule>div+div{border-top:1px solid var(--outline)}
+.rule .r{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:8px 0}
+.rule .r:first-child{padding-top:0}
+.rule .r:last-child{padding-bottom:0}
+.rule .nm{font-size:13px;font-weight:600}
+.rule .sb{font-size:12px;color:var(--muted);margin-top:2px}
+.rule .lf{font-size:12px;font-weight:600;color:var(--primary);white-space:nowrap}
+.rule .lf.alt{color:var(--text)}
+.dist .row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.dist .row b{color:var(--primary);font-weight:600}
+.track{height:8px;border-radius:var(--r-full);background:var(--primary-soft);overflow:hidden}
+.track i{display:block;height:100%;border-radius:var(--r-full);background:var(--primary)}
+.track i.mid{background:var(--secondary)}
+
+/* dock bawah */
+.dock{position:relative;z-index:10;display:grid;grid-template-columns:repeat(4,1fr);
+  background:var(--surface);border:1px solid var(--outline);border-radius:var(--r-md);
+  box-shadow:var(--sh-float);overflow:hidden}
+.dock article{padding:16px;display:flex;align-items:center;gap:16px}
+.dock article+article{border-left:1px solid var(--outline)}
+.ring{position:relative;width:48px;height:48px;flex:none}
+.ring svg{width:48px;height:48px;transform:rotate(-90deg)}
+.ring em{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:600;font-style:normal}
+.dock h3{font-size:12px;font-weight:500;color:var(--muted)}
+.dock .big{font-size:24px;font-weight:700;letter-spacing:-.015em;line-height:1.2}
+.dock .note{font-size:12px;color:var(--muted)}
+.dock .note.up{color:var(--success);font-weight:500}
+
+/* ===== detail di bawah ===== */
+.detail{max-width:1440px;margin:0 auto;padding:28px 24px 8px}
+.detail h2{font-size:18px;font-weight:600;margin-bottom:4px}
+.detail .note{font-size:12px;color:var(--muted);margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;background:var(--surface);
+  border:1px solid var(--outline);border-radius:var(--r-md);overflow:hidden}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--outline)}
+th{font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;border-radius:var(--r-full);padding:2px 9px;font-size:11px;font-weight:500}
+.tag.ok{background:#ECFDF5;color:var(--success)}
+.tag.no{background:#FEF2F2;color:var(--error)}
+pre{margin:0;padding:16px;background:var(--surface);border:1px solid var(--outline);border-radius:var(--r-md);
+  white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.75}
+.scroll-x{overflow-x:auto}
+
+@media (max-width:1180px){
+  .hud{flex-wrap:wrap;overflow-y:auto}
+  .rail,.rail-r{width:100%;max-width:none}
+}
+@media (max-width:768px){
+  .stage{height:auto;min-height:0}
+  #map{position:relative;height:60vh}
+  .center-top h1{font-size:18px}
+  .dock{grid-template-columns:1fr 1fr}
+  .dock article:nth-child(3),.dock article:nth-child(4){border-left:0;border-top:1px solid var(--outline)}
+}
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div id="map"></div>
+
+  <div class="hud">
+    <!-- rail kiri -->
+    <aside class="card rail">
+      <div class="rail-hd">
+        <div>
+          <h2>Desa Prioritas</h2>
+          <p>Verifikasi Mitigasi</p>
+        </div>
+        <span class="meta tnum" id="prio-badge">–</span>
+      </div>
+      <div class="bubbles" id="bubbles"></div>
+      <ul class="rank scroll-y" id="rank"></ul>
+    </aside>
+
+    <!-- kolom tengah -->
+    <section class="center">
+      <div class="center-top">
+        <div class="tt">
+          <p class="sub" id="map-sub"></p>
+          <h1>Distribusi Prioritas Mitigasi Banjir</h1>
+        </div>
+        <div class="pills" id="pills" role="group" aria-label="Filter Kabupaten">
+          <button data-kab="Semua" class="on">Semua</button>
+          <button data-kab="Badung">Badung</button>
+          <button data-kab="Denpasar">Denpasar</button>
+          <button data-kab="Gianyar">Gianyar</button>
+        </div>
+      </div>
+
+      <div class="center-bot">
+        <div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px">
+          <div class="card vcard">
+            <div class="row1"><b id="v-nama">—</b><span>•</span><span id="v-kab"></span></div>
+            <div class="row2"><b id="v-lift">—</b><span id="v-aturan"></span></div>
+            <p class="items mono" id="v-items"></p>
+          </div>
+          <div class="legend">
+            <span class="tnum">0% (Rendah)</span>
+            <div class="bar"></div>
+            <span class="hi tnum" id="legend-hi"></span>
+          </div>
+        </div>
+
+        <div class="card inset">
+          <div class="inset-hd"><b>Seluruh Bali Selatan</b><span class="tnum" id="inset-count"></span></div>
+          <div id="map-inset"></div>
+          <p>Klik desa untuk menyorot di peta utama</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- rail kanan -->
+    <aside class="rail-r">
+      <article class="card panel">
+        <header>
+          <div>
+            <h3>Kombinasi Terpilih</h3>
+            <p class="sub" id="k-ambang"></p>
+          </div>
+          <span class="meta tnum" id="k-count"></span>
+        </header>
+        <div class="kv" id="k-kv"></div>
+      </article>
+
+      <article class="card panel">
+        <header>
+          <h3>Top 3 Aturan FP-Growth</h3>
+          <span class="meta">Urut Lift</span>
+        </header>
+        <div class="rule" id="k-rules"></div>
+      </article>
+
+      <article class="card panel">
+        <h3>Distribusi Kabupaten</h3>
+        <div class="dist" id="k-dist"></div>
+      </article>
+    </aside>
+  </div>
+
+  <!-- dock -->
+  <section class="dock" id="dock"></section>
+</div>
+
+<!-- detail -->
+<div class="detail">
+  <h2>Aturan Asosiasi Terpilih</h2>
+  <p class="note">Dipertahankan: stabil ≥ 0,5 dan signifikan (p terkoreksi BH &lt; 0,05)</p>
+  <div class="scroll-x" id="t-aturan"></div>
+</div>
+<div class="detail" style="padding-top:0">
+  <h2>Perbandingan Kombinasi Ambang</h2>
+  <p class="note" id="komb-note"></p>
+  <div class="scroll-x" id="t-komb"></div>
+</div>
+<div class="detail" style="padding-top:0;padding-bottom:32px">
+  <h2>Kesimpulan Otomatis</h2>
+  <p class="note">Dihasilkan oleh notebook</p>
+  <pre id="isi-kesimpulan"></pre>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script>
+const DATA = __DATA__;
+
+const GEO = DATA.geo, PRIO = DATA.prio, ATURAN = DATA.aturan,
+      META = DATA.meta, KOMB = DATA.komb, KESIMPULAN = DATA.kesimpulan;
+
+const pct  = v => (v*100).toFixed(0)+"%";
+const pct1 = v => (v*100).toFixed(1)+"%";
+const esc  = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const human= s => String(s??"").replace(/_/g," ");
+
+/* ===== panel kanan ===== */
+document.getElementById("k-ambang").textContent = "ambang: "+META.ambang;
+document.getElementById("k-count").textContent = META.jumlah_aturan+" aturan";
+document.getElementById("k-kv").innerHTML = [
+  ["Support",pct(META.support),false],
+  ["Confidence",pct(META.confidence),false],
+  ["Rata Stabil",pct(META.rata_stabil),false],
+  ["Median Lift",META.median_lift.toFixed(2),true],
+].map(([k,v,a])=>`<div><span>${k}</span><b class="${a?"acc tnum":""}">${v}</b></div>`).join("");
+
+const top3=[...ATURAN].sort((a,b)=>b.lift-a.lift).slice(0,3);
+document.getElementById("k-rules").innerHTML=top3.map((r,i)=>`
+  <div class="r">
+    <div style="min-width:0">
+      <div class="nm">${i+1}. ${esc(human(r.antecedents))}</div>
+      <div class="sb tnum">Support ${pct1(r.support)} • Stabil ${pct(r.stabil)}</div>
+    </div>
+    <span class="lf ${i?"alt":""} tnum">Lift ${r.lift.toFixed(2)}</span>
+  </div>`).join("");
+
+const dist=Object.entries(META.distribusi).sort((a,b)=>b[1]-a[1]);
+const dMax=Math.max(...dist.map(d=>d[1]));
+document.getElementById("k-dist").innerHTML=dist.map(([k,v],i)=>`
+  <div>
+    <div class="row"><span style="font-weight:500">${esc(k)}</span><b class="tnum">${v} desa</b></div>
+    <div class="track"><i class="${i?"mid":""}" style="width:${(v/dMax*100).toFixed(1)}%"></i></div>
+  </div>`).join("");
+
+/* ===== dock ===== */
+const C=138.2;
+const ring=(p,center,stroke)=>`<div class="ring">
+  <svg viewBox="0 0 56 56" aria-hidden="true">
+    <circle cx="28" cy="28" r="22" fill="none" stroke="#DBEAFE" stroke-width="5"></circle>
+    <circle cx="28" cy="28" r="22" fill="none" stroke="${stroke}" stroke-width="5"
+      stroke-dasharray="${C}" stroke-dashoffset="${(C*(1-p/100)).toFixed(1)}" stroke-linecap="round"></circle>
+  </svg><em class="tnum">${center}</em></div>`;
+
+const liftMax=Math.max(...ATURAN.map(r=>r.lift));
+const pDesa=META.total_prioritas/META.total_desa*100;
+document.getElementById("legend-hi").textContent=`100% (Lift ${liftMax.toFixed(2)})`;
+document.getElementById("dock").innerHTML=[
+  [ring(pDesa,pDesa.toFixed(0)+"%","#2563EB"),"Total Desa",META.total_desa,
+   `<span class="note up">▲ ${META.total_prioritas} prioritas</span>`],
+  [ring(100,"100%","#2563EB"),"Total Aturan",ATURAN.length,
+   `<span class="note tnum">${ATURAN.filter(r=>r.signifikan).length} signifikan</span>`],
+  [ring(liftMax/2*100,liftMax.toFixed(2),"#1D4ED8"),"Lift Tertinggi",liftMax.toFixed(2),
+   `<span class="note up">▲ ${(liftMax-META.median_lift_terpilih).toFixed(2)} vs median</span>`],
+  [ring(META.rata_stabil*100,pct(META.rata_stabil),"#2563EB"),"Rata Stabil",pct(META.rata_stabil),
+   `<span class="note up">▲ stabil</span>`],
+].map(([r,l,v,n])=>`<article>${r}<div><h3>${l}</h3><div class="big tnum">${v}</div>${n}</div></article>`).join("");
+
+/* ===== peta ===== */
+const GEOIDX={};
+GEO.features.forEach(f=>GEOIDX[f.properties.name]=f.properties);
+
+const RAMP=["#DBEAFE","#93C5FD","#60A5FA","#3B82F6","#1D4ED8"];
+const warna=n=>RAMP[Math.max(0,Math.min(RAMP.length-1,(n||1)-1))];
+
+let activeKab="Semua";
+let selectedKode=PRIO.length?PRIO[0].kode:null;
+
+const chart=echarts.init(document.getElementById("map"),null,{renderer:"canvas"});
+echarts.registerMap("bali",GEO);
+
+function mainData(){
+  return GEO.features.map(f=>{
+    const p=f.properties;
+    const on=activeKab==="Semua"||p.kabupaten===activeKab;
+    const prio=(p.n||0)>0;
+    if(!on) return {name:p.name,value:null,
+      itemStyle:{areaColor:"#BFDBFE",opacity:.16,borderColor:"#BFDBFE",borderWidth:.3}};
+    return {name:p.name,value:prio?p.n:0,
+      itemStyle:prio
+        ? {areaColor:warna(p.n),opacity:1,borderColor:"#1E3A8A",borderWidth:.8}
+        : {areaColor:"#93C5FD",opacity:.42,borderColor:"#BFDBFE",borderWidth:.4}};
+  });
+}
+function insetData(){
+  return GEO.features.map(f=>{
+    const p=f.properties;
+    const on=activeKab==="Semua"||p.kabupaten===activeKab;
+    const prio=(p.n||0)>0;
+    return {name:p.name,value:on&&prio?p.n:0,
+      itemStyle:{areaColor:!on?"#BFDBFE":(prio?warna(p.n):"#93C5FD"),
+        opacity:!on?.16:(prio?1:.42),
+        borderColor:!on?"#BFDBFE":(prio?"#1E3A8A":"#BFDBFE"),borderWidth:prio?.6:.5}};
+  });
+}
+const TIP={backgroundColor:"#FFFFFF",borderColor:"#BFDBFE",borderWidth:1,padding:[9,12],
+  textStyle:{color:"#1F2937",fontFamily:"Inter, sans-serif",fontSize:12}};
+/* rasio geografis: 1 deg lintang = 1 deg bujur / cos(lat) */
+const ASPECT=1/Math.cos(-8.6*Math.PI/180);
+const tipMain=p=>{
+  const d=GEOIDX[p.name]; if(!d) return "";
+  const v=PRIO.find(x=>x.kode===d.name);
+  return `<strong>${esc(d.desa)}</strong><br/>
+    <span style="color:#6B7280">${esc(d.kecamatan)}, ${esc(d.kabupaten)}</span><br/>
+    ${v?`Lift: <b>${v.lift.toFixed(2)}</b> • ${v.n} aturan<br/>
+      <span style="color:#6B7280;font-size:11px">${esc(human(v.item))}</span>`
+        :`<span style="color:#6B7280">Tidak masuk daftar prioritas</span>`}`;
+};
+const tipInset=p=>{
+  const d=GEOIDX[p.name]; if(!d) return "";
+  return `<strong>${esc(d.desa)}</strong><br/>
+    <span style="color:#6B7280">${esc(d.kecamatan)}, ${esc(d.kabupaten)}</span>`+
+    (d.n>0?`<br/>Lift <b>${d.lift.toFixed(2)}</b> • ${d.n} aturan`:"");
+};
+
+function mainOption(){
+  return {
+    animationDuration:400,
+    tooltip:{trigger:"item",showDelay:0,transitionDuration:.15,formatter:tipMain,...TIP},
+    toolbox:{right:innerWidth>=1024?332:12,top:12,iconStyle:{borderColor:"#6B7280"},
+      emphasis:{iconStyle:{borderColor:"#2563EB"}},
+      feature:{zoomIn:{title:"Perbesar",y:24,seriesIndex:0},
+        zoomOut:{title:"Perkecil",y:54,seriesIndex:0},
+        restore:{title:"Reset",y:84},
+        saveAsImage:{title:"Simpan PNG",pixelRatio:2}}},
+    series:[{
+      type:"map",map:"bali",roam:true,
+      layoutCenter:["50%","54%"],layoutSize:"86%",
+      aspectScale:ASPECT,
+      scaleLimit:{min:.8,max:14},
+      itemStyle:{areaColor:"#DBEAFE",borderColor:"#BFDBFE",borderWidth:.6},
+      emphasis:{label:{show:true,color:"#1E3A8A",fontWeight:700,fontSize:11,
+        formatter:p=>{const d=GEOIDX[p.name];return d?d.desa:p.name;}},
+        itemStyle:{areaColor:"#BFDBFE",borderColor:"#2563EB",borderWidth:1.6}},
+      label:{show:false},
+      data:mainData(),
+    }],
+  };
+}
+chart.setOption(mainOption());
+
+const inset=echarts.init(document.getElementById("map-inset"),null,{renderer:"canvas"});
+function insetOption(){
+  return {
+    animationDuration:400,
+    tooltip:{trigger:"item",showDelay:0,transitionDuration:.15,formatter:tipInset,...TIP},
+    series:[{
+      type:"map",map:"bali",roam:false,
+      layoutCenter:["50%","50%"],layoutSize:"96%",
+      aspectScale:ASPECT,
+      label:{show:false},
+      emphasis:{label:{show:false},itemStyle:{areaColor:"#BFDBFE",borderColor:"#2563EB",borderWidth:1.2}},
+      data:insetData(),
+    }],
+  };
+}
+inset.setOption(insetOption());
+
+/* interaksi */
+chart.on("click",p=>{
+  const d=GEOIDX[p.name]; if(!d) return;
+  if(d.n>0) selectVillage(p.name);
+  else if(d.kabupaten) setKab(d.kabupaten);
+});
+chart.on("mouseover",p=>{
+  const d=GEOIDX[p.name]; if(!d) return;
+  const v=PRIO.find(x=>x.kode===d.name);
+  if(v) showCard(v);
+  inset.dispatchAction({type:"downplay",seriesIndex:0});
+  inset.dispatchAction({type:"highlight",seriesIndex:0,name:p.name});
+});
+chart.on("mouseout",()=>inset.dispatchAction({type:"downplay",seriesIndex:0}));
+
+inset.on("click",p=>{
+  const d=GEOIDX[p.name]; if(!d) return;
+  if(d.n>0) selectVillage(p.name);
+  else if(d.kabupaten) setKab(d.kabupaten);
+});
+inset.on("mouseover",p=>{
+  const d=GEOIDX[p.name]; if(!d||!d.n) return;
+  chart.dispatchAction({type:"downplay",seriesIndex:0});
+  chart.dispatchAction({type:"highlight",seriesIndex:0,name:p.name});
+});
+inset.on("mouseout",()=>chart.dispatchAction({type:"downplay",seriesIndex:0}));
+
+/* ===== kartu desa ===== */
+function showCard(v){
+  document.getElementById("v-nama").textContent=v.desa;
+  document.getElementById("v-kab").textContent=v.kab;
+  document.getElementById("v-lift").textContent="Lift "+v.lift.toFixed(2);
+  document.getElementById("v-aturan").textContent=v.n+" aturan";
+  document.getElementById("v-items").textContent=human(v.item);
+}
+
+/* ===== rail kiri ===== */
+const rankEl=document.getElementById("rank");
+document.getElementById("prio-badge").textContent=META.total_prioritas+" desa";
+document.getElementById("map-sub").textContent=`Bali Selatan — ${META.total_desa} Desa/Kelurahan`;
+document.getElementById("inset-count").textContent=META.total_desa+" desa";
+
+document.getElementById("bubbles").innerHTML=dist.map(([k,v],i)=>{
+  const size=Math.round(22+(v/dMax)*14);
+  const style=i===0?"background:#2563EB;color:#fff"
+    :i===dist.length-1?"background:#DBEAFE;color:#1E3A8A"
+    :"background:#60A5FA;color:#1F2937";
+  return `<button data-kab="${esc(k)}">
+    <span class="dot" style="width:${size}px;height:${size}px;${style}">${v}</span>
+    <span class="lb">${esc(k)}</span></button>`;
+}).join("");
+
+function renderRank(){
+  const rows=(activeKab==="Semua"?PRIO:PRIO.filter(v=>v.kab===activeKab)).slice(0,6);
+  rankEl.innerHTML=rows.map((v,i)=>{
+    const d=Math.round((v.lift/META.median_lift_terpilih-1)*100);
+    return `<li><button data-kode="${v.kode}" class="${v.kode===selectedKode?"on":""}">
+      <span class="no tnum">${i+1}</span>
+      <span style="min-width:0;flex:1">
+        <span class="nm">${esc(v.desa)}</span>
+        <span class="mt">${esc(v.kab)} • ${v.n} aturan</span>
+      </span>
+      <span class="side">
+        <span class="lift tnum">Lift ${v.lift.toFixed(2)}</span>
+        <span class="${d>=0?"up":"down"} tnum">${d>=0?"▲":"▼"} ${Math.abs(d)}%</span>
+      </span></button></li>`;
+  }).join("");
+  rankEl.querySelectorAll("button").forEach(b=>b.onclick=()=>selectVillage(b.dataset.kode));
+}
+
+function selectVillage(kode){
+  const v=PRIO.find(x=>x.kode===kode); if(!v) return;
+  selectedKode=kode;
+  showCard(v);
+  renderRank();
+  chart.dispatchAction({type:"downplay",seriesIndex:0});
+  chart.dispatchAction({type:"highlight",seriesIndex:0,name:kode});
+  inset.dispatchAction({type:"downplay",seriesIndex:0});
+  inset.dispatchAction({type:"highlight",seriesIndex:0,name:kode});
+}
+
+function setKab(kab){
+  activeKab = (activeKab===kab) ? "Semua" : kab;
+  applyFilter();
+}
+
+function applyFilter(){
+  document.querySelectorAll("#pills button").forEach(b=>b.classList.toggle("on",b.dataset.kab===activeKab));
+  document.querySelectorAll("#bubbles button").forEach(b=>b.classList.toggle("on",b.dataset.kab===activeKab));
+  document.getElementById("prio-badge").textContent=
+    (activeKab==="Semua"?META.total_prioritas:(META.distribusi[activeKab]||0))+" desa";
+
+  const rows=activeKab==="Semua"?PRIO:PRIO.filter(v=>v.kab===activeKab);
+  if(rows.length&&!rows.some(v=>v.kode===selectedKode)) selectedKode=rows[0].kode;
+  if(rows.length) showCard(rows.find(v=>v.kode===selectedKode)||rows[0]);
+
+  chart.setOption(mainOption());
+  inset.setOption(insetOption());
+  renderRank();
+  if(selectedKode){
+    chart.dispatchAction({type:"highlight",seriesIndex:0,name:selectedKode});
+    inset.dispatchAction({type:"highlight",seriesIndex:0,name:selectedKode});
+  }
+}
+
+document.getElementById("pills").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  activeKab=b.dataset.kab; applyFilter();
+});
+document.getElementById("bubbles").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  activeKab = activeKab===b.dataset.kab ? "Semua" : b.dataset.kab;
+  applyFilter();
+});
+
+/* ===== tabel ===== */
+document.getElementById("t-aturan").innerHTML=`
+<table><thead><tr>
+  <th>Antecedent</th><th class="num">Support</th><th class="num">Confidence</th>
+  <th class="num">Lift</th><th class="num">Stabil</th><th class="num">Desa</th>
+  <th class="num">p (BH)</th><th>Status</th></tr></thead><tbody>`+
+  ATURAN.map(r=>`<tr>
+    <td><b>${esc(human(r.antecedents))}</b></td>
+    <td class="num">${pct1(r.support)}</td>
+    <td class="num">${pct1(r.confidence)}</td>
+    <td class="num"><b>${r.lift.toFixed(2)}</b></td>
+    <td class="num">${pct(r.stabil)}</td>
+    <td class="num">${r.jumlah_desa}</td>
+    <td class="num">${r.p_adj.toFixed(5)}</td>
+    <td><span class="tag ${r.signifikan?"ok":"no"}">${r.signifikan?"signifikan":"tidak signifikan"}</span></td>
+  </tr>`).join("")+`</tbody></table>`;
+
+document.getElementById("komb-note").textContent=`${KOMB.length} kombinasi ambang × support × confidence diuji`;
+document.getElementById("t-komb").innerHTML=`
+<table><thead><tr>
+  <th>Ambang</th><th class="num">Min support</th><th class="num">Min confidence</th>
+  <th class="num">Jumlah aturan</th><th class="num">Rata stabilitas</th>
+  <th class="num">Median lift</th><th>Layak</th></tr></thead><tbody>`+
+  KOMB.map(k=>`<tr>
+    <td><b>${esc(k.ambang)}</b></td>
+    <td class="num">${pct(k.min_support)}</td>
+    <td class="num">${pct(k.min_confidence)}</td>
+    <td class="num">${k.jumlah_aturan}</td>
+    <td class="num">${pct(k.rata_stabil)}</td>
+    <td class="num">${k.median_lift.toFixed(2)}</td>
+    <td><span class="tag ${k.layak?"ok":"no"}">${k.layak?"layak":"tidak layak"}</span></td>
+  </tr>`).join("")+`</tbody></table>`;
+
+document.getElementById("isi-kesimpulan").textContent=KESIMPULAN;
+
+addEventListener("resize",()=>{chart.resize();inset.resize();});
+
+if(PRIO.length) showCard(PRIO[0]);
+renderRank();
+applyFilter();
+</script>
+</body>
+</html>
