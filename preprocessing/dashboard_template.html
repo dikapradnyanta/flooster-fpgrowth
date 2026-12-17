@@ -21,7 +21,8 @@
 }
 *{box-sizing:border-box}
 html,body{scrollbar-width:none;-ms-overflow-style:none}
-html::-webkit-scrollbar,body::-webkit-scrollbar,.scroll-y::-webkit-scrollbar{width:0;height:0;display:none}
+*{scrollbar-width:none;-ms-overflow-style:none}
+::-webkit-scrollbar{width:0;height:0;display:none}
 body{
   margin:0;background:var(--bg);color:var(--text);
   font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -32,8 +33,25 @@ h1,h2,h3,p{margin:0}
 .tnum{font-variant-numeric:tabular-nums}
 button{font-family:inherit}
 
+/* ===== header ===== */
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.9);
+  backdrop-filter:blur(12px) saturate(180%);border-bottom:1px solid var(--outline)}
+.hbar{max-width:1440px;margin:0 auto;padding:0 24px;height:56px;display:flex;align-items:center;gap:24px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:-.01em}
+.brand .mark{width:32px;height:32px;border-radius:12px;display:grid;place-items:center;
+  font-size:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,#1D4ED8,#60A5FA);
+  box-shadow:0 4px 10px -4px rgba(37,99,235,.6)}
+.brand small{display:block;font-size:10px;font-weight:500;color:var(--muted);letter-spacing:.02em}
+nav{display:flex;gap:2px;margin-left:auto}
+nav a{padding:6px 12px;border-radius:var(--r-full);font-size:13px;font-weight:500;color:var(--muted);
+  text-decoration:none;transition:background .12s ease-out,color .12s ease-out}
+nav a:hover{background:var(--surface-2);color:var(--text)}
+nav a.on{background:var(--primary-soft);color:var(--on-primary-soft);font-weight:600}
+nav a.pill{background:var(--primary);color:#fff;font-weight:500}
+nav a.pill:hover{background:#1D4ED8;color:#fff}
+
 /* ===== panggung peta full-viewport ===== */
-.stage{position:relative;height:100vh;min-height:640px;overflow:hidden;padding:16px;
+.stage{position:relative;height:calc(100vh - 56px);min-height:600px;overflow:hidden;padding:16px;
   display:flex;flex-direction:column;justify-content:space-between;gap:16px}
 #map{position:absolute;inset:0;z-index:0;background:var(--bg)}
 .hud{position:relative;z-index:10;pointer-events:none;flex:1;min-height:0;
@@ -104,14 +122,6 @@ button{font-family:inherit}
 .legend span{font-size:12px;color:var(--muted)}
 .legend span.hi{color:var(--text);font-weight:500}
 
-/* inset peta konteks */
-.inset{width:210px;padding:10px;pointer-events:auto}
-.inset-hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
-.inset-hd b{font-size:12px;font-weight:600}
-.inset-hd span{font-size:11px;color:var(--muted)}
-#map-inset{width:188px;height:168px;cursor:pointer}
-.inset p{margin-top:6px;font-size:11px;color:var(--muted);text-align:center}
-
 /* rail kanan */
 .rail-r{width:300px;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
 .panel{padding:16px;display:flex;flex-direction:column;gap:8px}
@@ -151,9 +161,9 @@ button{font-family:inherit}
 .dock .note{font-size:12px;color:var(--muted)}
 .dock .note.up{color:var(--success);font-weight:500}
 
-/* ===== detail di bawah ===== */
+/* detail */
 .detail{max-width:1440px;margin:0 auto;padding:28px 24px 8px}
-.detail h2{font-size:18px;font-weight:600;margin-bottom:4px}
+.detail h2{font-size:18px;font-weight:600;margin-bottom:4px;scroll-margin-top:70px}
 .detail .note{font-size:12px;color:var(--muted);margin-bottom:12px}
 table{width:100%;border-collapse:collapse;font-size:13px;background:var(--surface);
   border:1px solid var(--outline);border-radius:var(--r-md);overflow:hidden}
@@ -168,12 +178,14 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 pre{margin:0;padding:16px;background:var(--surface);border:1px solid var(--outline);border-radius:var(--r-md);
   white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.75}
 .scroll-x{overflow-x:auto}
+#t-aturan,#t-komb,#isi-kesimpulan,#peta{scroll-margin-top:70px}
 
 @media (max-width:1180px){
   .hud{flex-wrap:wrap;overflow-y:auto}
   .rail,.rail-r{width:100%;max-width:none}
 }
 @media (max-width:768px){
+  nav a:not(.pill){display:none}
   .stage{height:auto;min-height:0}
   #map{position:relative;height:60vh}
   .center-top h1{font-size:18px}
@@ -184,7 +196,22 @@ pre{margin:0;padding:16px;background:var(--surface);border:1px solid var(--outli
 </head>
 <body>
 
-<div class="stage">
+<header>
+  <div class="hbar">
+    <div class="brand"><span class="mark">MB</span>
+      <span>Mitigasi Banjir Bali Selatan<small>Flooster · Data Mining · FP-Growth</small></span>
+    </div>
+    <nav>
+      <a href="#peta" class="on">Peta</a>
+      <a href="#t-aturan">Aturan</a>
+      <a href="#t-komb">Kombinasi</a>
+      <a href="#isi-kesimpulan">Kesimpulan</a>
+      <a href="https://github.com/dikapradnyanta/flooster-fpgrowth" class="pill" target="_blank" rel="noopener">Repo</a>
+    </nav>
+  </div>
+</header>
+
+<div class="stage" id="peta">
   <div id="map"></div>
 
   <div class="hud">
@@ -228,12 +255,6 @@ pre{margin:0;padding:16px;background:var(--surface);border:1px solid var(--outli
             <div class="bar"></div>
             <span class="hi tnum" id="legend-hi"></span>
           </div>
-        </div>
-
-        <div class="card inset">
-          <div class="inset-hd"><b>Seluruh Bali Selatan</b><span class="tnum" id="inset-count"></span></div>
-          <div id="map-inset"></div>
-          <p>Klik desa untuk menyorot di peta utama</p>
         </div>
       </div>
     </section>
@@ -376,17 +397,6 @@ function mainData(){
         : {areaColor:"#93C5FD",opacity:.42,borderColor:"#BFDBFE",borderWidth:.4}};
   });
 }
-function insetData(){
-  return GEO.features.map(f=>{
-    const p=f.properties;
-    const on=activeKab==="Semua"||p.kabupaten===activeKab;
-    const prio=(p.n||0)>0;
-    return {name:p.name,value:on&&prio?p.n:0,
-      itemStyle:{areaColor:!on?"#BFDBFE":(prio?warna(p.n):"#93C5FD"),
-        opacity:!on?.16:(prio?1:.42),
-        borderColor:!on?"#BFDBFE":(prio?"#1E3A8A":"#BFDBFE"),borderWidth:prio?.6:.5}};
-  });
-}
 const TIP={backgroundColor:"#FFFFFF",borderColor:"#BFDBFE",borderWidth:1,padding:[9,12],
   textStyle:{color:"#1F2937",fontFamily:"Inter, sans-serif",fontSize:12}};
 /* rasio geografis: 1 deg lintang = 1 deg bujur / cos(lat) */
@@ -399,12 +409,6 @@ const tipMain=p=>{
     ${v?`Lift: <b>${v.lift.toFixed(2)}</b> • ${v.n} aturan<br/>
       <span style="color:#6B7280;font-size:11px">${esc(human(v.item))}</span>`
         :`<span style="color:#6B7280">Tidak masuk daftar prioritas</span>`}`;
-};
-const tipInset=p=>{
-  const d=GEOIDX[p.name]; if(!d) return "";
-  return `<strong>${esc(d.desa)}</strong><br/>
-    <span style="color:#6B7280">${esc(d.kecamatan)}, ${esc(d.kabupaten)}</span>`+
-    (d.n>0?`<br/>Lift <b>${d.lift.toFixed(2)}</b> • ${d.n} aturan`:"");
 };
 
 function mainOption(){
@@ -419,7 +423,7 @@ function mainOption(){
         saveAsImage:{title:"Simpan PNG",pixelRatio:2}}},
     series:[{
       type:"map",map:"bali",roam:true,
-      layoutCenter:["50%","54%"],layoutSize:"86%",
+      layoutCenter:["50%","50%"],layoutSize:"100%",
       aspectScale:ASPECT,
       scaleLimit:{min:.8,max:14},
       itemStyle:{areaColor:"#DBEAFE",borderColor:"#BFDBFE",borderWidth:.6},
@@ -433,23 +437,6 @@ function mainOption(){
 }
 chart.setOption(mainOption());
 
-const inset=echarts.init(document.getElementById("map-inset"),null,{renderer:"canvas"});
-function insetOption(){
-  return {
-    animationDuration:400,
-    tooltip:{trigger:"item",showDelay:0,transitionDuration:.15,formatter:tipInset,...TIP},
-    series:[{
-      type:"map",map:"bali",roam:false,
-      layoutCenter:["50%","50%"],layoutSize:"96%",
-      aspectScale:ASPECT,
-      label:{show:false},
-      emphasis:{label:{show:false},itemStyle:{areaColor:"#BFDBFE",borderColor:"#2563EB",borderWidth:1.2}},
-      data:insetData(),
-    }],
-  };
-}
-inset.setOption(insetOption());
-
 /* interaksi */
 chart.on("click",p=>{
   const d=GEOIDX[p.name]; if(!d) return;
@@ -460,22 +447,7 @@ chart.on("mouseover",p=>{
   const d=GEOIDX[p.name]; if(!d) return;
   const v=PRIO.find(x=>x.kode===d.name);
   if(v) showCard(v);
-  inset.dispatchAction({type:"downplay",seriesIndex:0});
-  inset.dispatchAction({type:"highlight",seriesIndex:0,name:p.name});
 });
-chart.on("mouseout",()=>inset.dispatchAction({type:"downplay",seriesIndex:0}));
-
-inset.on("click",p=>{
-  const d=GEOIDX[p.name]; if(!d) return;
-  if(d.n>0) selectVillage(p.name);
-  else if(d.kabupaten) setKab(d.kabupaten);
-});
-inset.on("mouseover",p=>{
-  const d=GEOIDX[p.name]; if(!d||!d.n) return;
-  chart.dispatchAction({type:"downplay",seriesIndex:0});
-  chart.dispatchAction({type:"highlight",seriesIndex:0,name:p.name});
-});
-inset.on("mouseout",()=>chart.dispatchAction({type:"downplay",seriesIndex:0}));
 
 /* ===== kartu desa ===== */
 function showCard(v){
@@ -490,7 +462,6 @@ function showCard(v){
 const rankEl=document.getElementById("rank");
 document.getElementById("prio-badge").textContent=META.total_prioritas+" desa";
 document.getElementById("map-sub").textContent=`Bali Selatan — ${META.total_desa} Desa/Kelurahan`;
-document.getElementById("inset-count").textContent=META.total_desa+" desa";
 
 document.getElementById("bubbles").innerHTML=dist.map(([k,v],i)=>{
   const size=Math.round(22+(v/dMax)*14);
@@ -527,8 +498,6 @@ function selectVillage(kode){
   renderRank();
   chart.dispatchAction({type:"downplay",seriesIndex:0});
   chart.dispatchAction({type:"highlight",seriesIndex:0,name:kode});
-  inset.dispatchAction({type:"downplay",seriesIndex:0});
-  inset.dispatchAction({type:"highlight",seriesIndex:0,name:kode});
 }
 
 function setKab(kab){
@@ -547,12 +516,8 @@ function applyFilter(){
   if(rows.length) showCard(rows.find(v=>v.kode===selectedKode)||rows[0]);
 
   chart.setOption(mainOption());
-  inset.setOption(insetOption());
   renderRank();
-  if(selectedKode){
-    chart.dispatchAction({type:"highlight",seriesIndex:0,name:selectedKode});
-    inset.dispatchAction({type:"highlight",seriesIndex:0,name:selectedKode});
-  }
+  if(selectedKode) chart.dispatchAction({type:"highlight",seriesIndex:0,name:selectedKode});
 }
 
 document.getElementById("pills").addEventListener("click",e=>{
@@ -600,7 +565,19 @@ document.getElementById("t-komb").innerHTML=`
 
 document.getElementById("isi-kesimpulan").textContent=KESIMPULAN;
 
-addEventListener("resize",()=>{chart.resize();inset.resize();});
+addEventListener("resize",()=>chart.resize());
+
+/* nav aktif saat scroll */
+addEventListener("scroll",()=>{
+  const ids=["peta","t-aturan","t-komb","isi-kesimpulan"];
+  let cur=ids[0];
+  for(const id of ids){
+    const el=document.getElementById(id);
+    if(el && el.getBoundingClientRect().top<=120) cur=id;
+  }
+  document.querySelectorAll("nav a:not(.pill)").forEach(a=>
+    a.classList.toggle("on",a.getAttribute("href")==="#"+cur));
+},{passive:true});
 
 if(PRIO.length) showCard(PRIO[0]);
 renderRank();
