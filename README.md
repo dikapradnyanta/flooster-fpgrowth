@@ -25,8 +25,10 @@ record to produce a ranked verification list.
 
 Two properties are checked before any rule is used:
 
-1. The rule set is stable. It is recomputed under 18 different threshold settings, and only
-   antecedents that survive at least half of those settings are reported as stable.
+1. The rule set is stable. It is recomputed under 18 different threshold settings, and the
+   eligible setting whose rules are the most stable across those settings is selected. Within
+   that setting, only antecedents that survive in at least half of the 18 settings are used for
+   prioritization.
 2. The rule is statistically significant. A one-sided Fisher exact test is applied per rule, with
    Benjamini-Hochberg correction for multiple testing.
 
@@ -44,8 +46,14 @@ this repository.
 | `label_banjir.csv` | Yes | `kode_desa`, `pernah_banjir` (1 = recorded flood, 0 = none, empty = unknown) |
 | `dataset_desa.csv` | Yes | `kode_desa`, `kabupaten`, `kecamatan`, `desa`, and numeric characteristics per village |
 | `transaksi.csv` | Yes | `kode_desa`, the seven binary items, `pernah_banjir`, using fixed discretization thresholds |
-| `transaksi_persentil.csv` | No | Same structure as `transaksi.csv`, using percentile-based thresholds |
+| `transaksi_persentil.csv` | Recommended | Same structure as `transaksi.csv`, using percentile-based thresholds (needed for the full 18-setting comparison) |
 | `kejadian_banjir.csv` | No | `kode_desa`, `tanggal_kejadian`, one row per flood event |
+
+`transaksi_persentil.csv` uses data-driven cutoffs: elevation is split at the 33rd and 67th
+percentiles (`elevasi_rendah`, `elevasi_sedang`, `elevasi_tinggi`), `landai` and `dekat_sungai`
+use the 25th percentile, and `padat_tinggi` and `hujan_tinggi` use the 75th percentile. Without
+this file the notebook compares only the nine fixed-threshold settings and prints a warning when
+no combination reaches the minimum rule count.
 
 Binary items used in the transaction table:
 
@@ -94,11 +102,7 @@ Rules are generated with `confidence` as the metric and then filtered:
 Rules whose antecedent contains a simpler antecedent with equal or higher confidence are discarded,
 so the output is not padded with restatements of the same pattern.
 
-### 4. Stability across threshold settings
-
-The main parameters are fixed in advance, following the analysis plan: minimum support 0.05,
-minimum confidence 0.60, fixed discretization thresholds. The grid is used to test dependence on
-those choices, not to search for the best parameter set.
+### 4. Threshold robustness and rule selection
 
 The analysis is repeated for 18 settings formed by combining:
 
@@ -106,9 +110,15 @@ The analysis is repeated for 18 settings formed by combining:
 - minimum support: 0.03, 0.05, 0.10;
 - minimum confidence: 0.50, 0.60, 0.70.
 
-For each antecedent, the stability score is the proportion of settings in which it appears after
-redundancy removal. A score of 0.5 or higher marks a rule that does not depend on a single threshold
-choice. The highest lift is deliberately not used as the selection criterion.
+A setting is eligible when it yields at least three rules after redundancy removal. Eligible
+settings are ranked by the mean stability of their rules, where an antecedent's stability is the
+proportion of all 18 settings in which it appears after redundancy removal. Ties are broken by
+number of rules, then minimum support, then minimum confidence. The highest-ranked setting supplies
+the rule set used in later sections. Highest lift is deliberately not used as the selection
+criterion.
+
+A score of 0.5 or higher marks an antecedent whose presence does not depend on a single threshold
+choice; section 8 uses that cutoff together with statistical significance.
 
 ### 5. Statistical significance
 
@@ -185,7 +195,7 @@ The first notebook cell installs `mlxtend`. The remaining packages are preinstal
 | 4 | Transaction preparation and item frequency check |
 | 5 | FP-Growth versus Apriori |
 | 6 | Rules with `pernah_banjir` as consequent |
-| 7 | Robustness test and parameter justification |
+| 7 | Threshold robustness test and rule selection |
 | 7b | Fisher exact test with Benjamini-Hochberg correction |
 | 7c | Analysis excluding the 10 September 2025 event |
 | 8 | Priority village list |
